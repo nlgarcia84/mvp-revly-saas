@@ -1,5 +1,6 @@
 import MobileMenu from "@/components/mobile-menu";
 import Button from "@/components/ui/button";
+import AnimatedNumber from "@/components/animated-number";
 import {
   ArrowRight,
   BarChart3,
@@ -33,7 +34,7 @@ const LandingChat = dynamic(
 const HomePage = () => {
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="fixed left-0 right-0 top-0 z-[60] border-b border-white/10 bg-[#08080a]/95 px-5 py-4 backdrop-blur-xl sm:px-8">
+      <header className="dark-surface fixed left-0 right-0 top-0 z-[60] border-b border-white/10 bg-[#08080a]/95 px-5 py-4 backdrop-blur-xl sm:px-8">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           <a href="/" className="flex items-center gap-2.5 text-white">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-sm font-bold text-black">R</span>
@@ -69,10 +70,10 @@ const HomePage = () => {
         </div>
       </header>
 
-      <main className="overflow-hidden bg-[#08080a] text-white">
+      <main className="dark-surface overflow-hidden bg-[#08080a] text-white">
         <section className="relative px-5 pb-20 pt-32 sm:px-8 sm:pb-28 sm:pt-40">
-          <div className="pointer-events-none absolute left-1/2 top-0 h-[620px] w-[900px] -translate-x-1/2 rounded-full bg-violet-600/15 blur-[130px]" />
-          <div className="pointer-events-none absolute right-[-180px] top-40 h-96 w-96 rounded-full bg-cyan-500/10 blur-[110px]" />
+          <div className="pointer-events-none absolute left-1/2 top-0 h-[620px] w-[900px] -translate-x-1/2 animate-float-slow rounded-full bg-violet-600/15 blur-[130px]" />
+          <div className="pointer-events-none absolute right-[-180px] top-40 h-96 w-96 animate-float-slow-reverse rounded-full bg-cyan-500/10 blur-[110px]" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1fr_0.9fr] lg:gap-20">
             <div className="max-w-3xl">
               <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-violet-200">
@@ -102,28 +103,56 @@ const HomePage = () => {
               <div className="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-violet-500/20 to-cyan-400/10 blur-2xl" />
               <div className="relative rounded-[1.5rem] border border-white/10 bg-[#111116] p-3 shadow-2xl shadow-black/50">
                 <div className="rounded-[1.1rem] border border-white/10 bg-[#0b0b0f] p-5">
-                  <div className="mb-8 flex items-center justify-between">
-                    <div><p className="text-xs text-neutral-500">Resumen de reputación</p><p className="mt-1 text-lg font-semibold">Tu negocio esta creciendo</p></div>
-                    <div className="rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs text-emerald-300">+24,8%</div>
+                  <div className="home-preview-enter mb-8 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-neutral-500">Resumen de reputación</p>
+                      <p className="mt-1 text-lg font-semibold">Tu negocio está creciendo</p>
+                    </div>
+                    <div className="rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs text-emerald-300">
+                      <AnimatedNumber value={24.8} prefix="+" suffix="%" decimals={1} decimalSeparator="," delay={200} />
+                    </div>
                   </div>
-                  <div className="flex items-end gap-2">
-                    <span className="text-6xl font-semibold tracking-tight">4.8</span><span className="mb-2 text-amber-300">★★★★★</span>
+                  <div className="home-preview-enter home-preview-delay-1 flex items-end gap-2">
+                    <span className="text-6xl font-semibold tracking-tight">
+                      <AnimatedNumber value={4.8} decimals={1} delay={350} />
+                    </span>
+                    <span className="mb-2 text-amber-300" aria-hidden="true">★★★★★</span>
                   </div>
-                  <p className="mt-2 text-xs text-neutral-500">Valoración media · últimos 30 días</p>
-                  <div className="mt-8 flex h-28 items-end gap-2">
+                  <p className="home-preview-enter home-preview-delay-2 mt-2 text-xs text-neutral-500">
+                    Valoración media · últimos 30 días
+                  </p>
+                  <div
+                    className="home-chart-bars mt-8 flex h-28 items-end gap-2"
+                    aria-hidden="true"
+                  >
                     {[38, 52, 46, 68, 60, 79, 92, 84, 100].map((height, index) => (
                       <div key={index} className="flex-1 rounded-t-md bg-gradient-to-t from-violet-600 to-cyan-300 opacity-90" style={{ height: `${height}%` }} />
                     ))}
                   </div>
                   <div className="mt-5 grid grid-cols-2 gap-3">
-                    <div className="rounded-xl border border-white/8 bg-white/[0.03] p-3"><p className="text-xs text-neutral-500">Nuevas reseñas</p><p className="mt-1 text-xl font-semibold">+128</p></div>
-                    <div className="rounded-xl border border-white/8 bg-white/[0.03] p-3"><p className="text-xs text-neutral-500">Respondidas por IA</p><p className="mt-1 text-xl font-semibold">96%</p></div>
+                    <div className="home-preview-enter home-preview-delay-3 rounded-xl border border-white/8 bg-white/[0.03] p-3">
+                      <p className="text-xs text-neutral-500">Nuevas reseñas</p>
+                      <p className="mt-1 text-xl font-semibold">
+                        <AnimatedNumber value={128} prefix="+" delay={650} />
+                      </p>
+                    </div>
+                    <div className="home-preview-enter home-preview-delay-4 rounded-xl border border-white/8 bg-white/[0.03] p-3">
+                      <p className="text-xs text-neutral-500">Respondidas por IA</p>
+                      <p className="mt-1 text-xl font-semibold">
+                        <AnimatedNumber value={96} suffix="%" delay={800} />
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div className="absolute -bottom-5 -left-6 hidden items-center gap-3 rounded-xl border border-white/10 bg-[#17171d] px-4 py-3 shadow-xl sm:flex">
+              <div className="home-preview-enter home-preview-delay-5 absolute -bottom-5 -left-6 hidden items-center gap-3 rounded-xl border border-white/10 bg-[#17171d] px-4 py-3 shadow-xl sm:flex">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-400/15 text-emerald-300"><TrendingUp className="h-4 w-4" /></span>
-                <span><span className="block text-xs text-neutral-500">Conversión</span><strong className="text-sm">+31% este mes</strong></span>
+                <span>
+                  <span className="block text-xs text-neutral-500">Conversión</span>
+                  <strong className="text-sm">
+                    <AnimatedNumber value={31} prefix="+" suffix="%" delay={1100} /> este mes
+                  </strong>
+                </span>
               </div>
             </div>
           </div>
@@ -183,7 +212,7 @@ const HomePage = () => {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 bg-[#08080a] text-white transition-colors">
+      <footer className="dark-surface border-t border-white/10 bg-[#08080a] text-white transition-colors">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-16">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-10 sm:gap-12">
             <div>
