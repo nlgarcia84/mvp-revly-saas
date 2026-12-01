@@ -39,7 +39,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
         />
       </head>
       <body
-        className="min-w-0 bg-[#08080a] text-neutral-100"
+        className="min-w-0 bg-[#08080a] text-neutral-950 dark:text-neutral-100"
         style={{ fontFamily: "var(--font-geist-sans), system-ui, sans-serif" }}
       >
         {children}

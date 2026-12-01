@@ -1,5 +1,5 @@
 const AuthBackground = ({ children }: { children: React.ReactNode }) => (
-  <div className="relative min-h-screen flex items-center justify-center bg-neutral-950 p-4 overflow-hidden">
+  <div className="dark-surface relative min-h-screen flex items-center justify-center bg-neutral-950 p-4 overflow-hidden">
     {/* Dot grid pattern */}
     <div
       className="fixed inset-0 pointer-events-none opacity-[0.15]"

@@ -160,6 +160,66 @@ html.dark ::selection {
   color: #ffffff;
 }
 
+html:not(.dark) .text-neutral-300,
+html:not(.dark) .text-neutral-400,
+html:not(.dark) .text-neutral-500,
+html:not(.dark) .text-neutral-200 {
+  color: var(--color-stone-600);
+}
+
+html:not(.dark) .text-red-500 {
+  color: var(--color-red-700);
+}
+
+html:not(.dark) .text-emerald-600 {
+  color: var(--color-emerald-700);
+}
+
+html:not(.dark) .text-amber-600 {
+  color: var(--color-amber-700);
+}
+
+html:not(.dark) .dark-surface .text-neutral-300,
+html:not(.dark) .dark-surface.text-neutral-300 {
+  color: var(--color-neutral-300);
+}
+
+html:not(.dark) .dark-surface .text-neutral-200,
+html:not(.dark) .dark-surface.text-neutral-200 {
+  color: var(--color-neutral-200);
+}
+
+html:not(.dark) .dark-surface .text-neutral-400,
+html:not(.dark) .dark-surface.text-neutral-400 {
+  color: var(--color-neutral-400);
+}
+
+html:not(.dark) .dark-surface .text-neutral-500,
+html:not(.dark) .dark-surface.text-neutral-500 {
+  color: var(--color-neutral-500);
+}
+
+html:not(.dark) .dark-surface .text-red-500,
+html:not(.dark) .dark-surface.text-red-500 {
+  color: var(--color-red-500);
+}
+
+html:not(.dark) .dark-surface .text-emerald-600,
+html:not(.dark) .dark-surface.text-emerald-600 {
+  color: var(--color-emerald-600);
+}
+
+html:not(.dark) .dark-surface .text-amber-600,
+html:not(.dark) .dark-surface.text-amber-600 {
+  color: var(--color-amber-600);
+}
+
+html:not(.dark) input:not([type='file']):not(.dark-surface *),
+html:not(.dark) textarea:not(.dark-surface *),
+html:not(.dark) select:not(.dark-surface *) {
+  border-color: #8a8a8a;
+}
+
 @keyframes pulse-bg {
   0%,
   100% {
@@ -285,7 +345,53 @@ html:not(.dark) .skeleton-shimmer {
   .stagger > * {
     animation: none;
   }
+
+  .home-preview-enter,
+  .home-chart-bars > div {
+    animation: none;
+  }
 }
+
+@keyframes home-preview-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.home-preview-enter {
+  animation: home-preview-enter 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.home-preview-delay-1 { animation-delay: 100ms; }
+.home-preview-delay-2 { animation-delay: 200ms; }
+.home-preview-delay-3 { animation-delay: 300ms; }
+.home-preview-delay-4 { animation-delay: 400ms; }
+.home-preview-delay-5 { animation-delay: 500ms; }
+
+@keyframes home-chart-grow {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  to {
+    opacity: 0.9;
+    transform: scaleY(1);
+  }
+}
+
+.home-chart-bars > div {
+  transform-origin: bottom;
+  animation: home-chart-grow 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.home-chart-bars > div:nth-child(2) { animation-delay: 70ms; }
+.home-chart-bars > div:nth-child(3) { animation-delay: 140ms; }
+.home-chart-bars > div:nth-child(n + 4) { animation-delay: 210ms; }
 
 @keyframes float-slow {
   0%,
@@ -299,6 +405,10 @@ html:not(.dark) .skeleton-shimmer {
 
 .animate-float-slow {
   animation: float-slow 9s ease-in-out infinite;
+}
+
+.animate-float-slow-reverse {
+  animation: float-slow 12s ease-in-out infinite reverse;
 }
 
 /* Neon: el halo de los gráficos late como el tubo de un cartel de
