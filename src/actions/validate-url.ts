@@ -1,10 +1,11 @@
 'use server';
 
+import { getReviewUrl } from '@/lib/google-review-url';
 import { resolveShortUrl, extractPlaceId } from '@/lib/google-places';
 
 // Resultado de validar un enlace de Google Maps / Reviews.
 export type UrlValidationResult =
-  | { valid: true; placeId: string; resolvedUrl: string }
+  | { valid: true; placeId: string | null; resolvedUrl: string }
   | { valid: false; error: string; resolvedUrl?: string };
 
 // Comprueba que la URL tenga un Place ID de Google válido. Si es un enlace
@@ -22,6 +23,11 @@ export async function validateGoogleUrl(
     new URL(url);
   } catch {
     return { valid: false, error: 'La URL no es válida' };
+  }
+
+  const directReviewUrl = getReviewUrl(url);
+  if (directReviewUrl) {
+    return { valid: true, placeId: extractPlaceId(directReviewUrl), resolvedUrl: directReviewUrl };
   }
 
   const resolvedUrl = await resolveShortUrl(url);
