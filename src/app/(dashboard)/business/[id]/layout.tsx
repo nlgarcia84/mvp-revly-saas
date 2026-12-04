@@ -18,7 +18,6 @@ import { BusinessProvider, useBusiness } from '@/components/business-context';
 
 const BusinessHeader = () => {
   const { business } = useBusiness();
-  const customerCount = business?._count?.customers ?? 0;
 
   return (
     <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -40,10 +39,6 @@ const BusinessHeader = () => {
           <h1 className="text-xl sm:text-2xl font-semibold truncate">
             {business?.name ?? 'Cargando…'}
           </h1>
-          <p className="text-sm text-neutral-500 mt-0.5">
-            {customerCount} cliente{customerCount !== 1 ? 's' : ''} registrado
-            {customerCount !== 1 ? 's' : ''}
-          </p>
         </div>
       </div>
 
@@ -53,7 +48,7 @@ const BusinessHeader = () => {
             href={`/${business.slug}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs font-medium px-3 py-1.5 rounded-md border border-blue-600 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/20 transition-colors"
+            className="inline-flex min-h-10 items-center rounded-lg border border-white/12 px-3 text-sm text-neutral-200 transition-colors hover:bg-white/5"
           >
             Ver página pública
           </Link>
@@ -75,7 +70,7 @@ const BusinessLayout = ({
 
   return (
     <BusinessProvider id={id}>
-      <div className="flex min-w-0 flex-col gap-7">
+      <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-5">
         <BusinessHeader />
         <BusinessSubnav businessId={id} />
         {children}

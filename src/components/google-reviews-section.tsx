@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { getBusinessGoogleReviews, getBusinessProfileStatus } from '@/actions/google-reviews';
 import ReviewResponseAssistant, { type ReviewDraft } from '@/components/review-response-assistant';
 import { nCard } from '@/components/ui/card';
@@ -246,121 +247,126 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
         <ReviewToast key={i} review={r} onClose={() => setAlerts((prev) => prev.filter((_, j) => j !== i))} />
       ))}
       <div className="flex flex-col gap-4 stagger">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold">Reseñas de Google</h2>
           <div className="flex items-center gap-2">
-            <svg viewBox="0 0 48 48" className="w-5 h-5">
-              <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
-              <path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
-              <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
-              <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z" />
-            </svg>
-            <h2 className="text-sm font-medium text-blue-600 uppercase tracking-wider flex items-center gap-2">
-              Reseñas de Google
-              {bpConnected && (
-                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 normal-case tracking-normal">
-                  Todas
-                </span>
-              )}
-            </h2>
-          </div>
-          <button
-            onClick={load}
-            className="text-xs px-3 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-neutral-950 dark:hover:border-neutral-100 transition-colors"
-          >
-            Actualizar
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 flex flex-col gap-2">
-            <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Valoración</span>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <button
-                onClick={() => setStarFilter(null)}
-                className={`text-xs px-2 py-1 rounded-md border transition-colors cursor-pointer ${
-                  starFilter === null
-                    ? 'border-neutral-950 dark:border-neutral-100 bg-neutral-950 dark:bg-neutral-100 text-white dark:text-neutral-950'
-                    : 'border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-neutral-950 dark:hover:border-neutral-100'
-                }`}
-              >
-                Todas
-              </button>
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  onClick={() => setStarFilter(starFilter === star ? null : star)}
-                  className={`text-sm px-1.5 py-1 rounded-md transition-colors cursor-pointer ${
-                    starFilter === star
-                      ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 font-medium'
-                      : 'text-neutral-400 hover:text-amber-500'
-                  }`}
-                >
-                  {'★'.repeat(star)}{'☆'.repeat(5 - star)}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 flex flex-col gap-2">
-            <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Fecha</span>
-            <div className="flex items-center gap-2 flex-wrap">
-              <input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="text-xs px-2 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-950 dark:text-neutral-100 outline-none focus:border-neutral-950 dark:focus:border-neutral-400"
-              />
-              <span className="text-xs text-neutral-300">—</span>
-              <input
-                type="date"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="text-xs px-2 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-950 dark:text-neutral-100 outline-none focus:border-neutral-950 dark:focus:border-neutral-400"
-              />
-              {(dateFrom || dateTo) && (
-                <button
-                  onClick={() => { setDateFrom(''); setDateTo(''); }}
-                  className="text-xs text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 transition-colors cursor-pointer"
-                >
-                  Limpiar
-                </button>
-              )}
-            </div>
+            {features && !features.includes('ai-responses') && (
+              <a href="/pricing" className="rounded-lg px-3 py-2 text-xs text-neutral-300 hover:bg-white/5">
+                Ver planes con IA
+              </a>
+            )}
+            <button type="button" onClick={load} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-neutral-300 hover:bg-white/5">
+              Actualizar
+            </button>
           </div>
         </div>
 
-        {categoryCounts.length > 0 && (
-          <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 flex flex-col gap-2">
-            <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Categoría</span>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <button
-                onClick={() => setSelectedCategory(null)}
-                className={`text-xs px-2 py-1 rounded-md border transition-colors cursor-pointer ${
-                  selectedCategory === null
-                    ? 'border-neutral-950 dark:border-neutral-100 bg-neutral-950 dark:bg-neutral-100 text-white dark:text-neutral-950'
-                    : 'border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-neutral-950 dark:hover:border-neutral-100'
-                }`}
-              >
-                Todas
-              </button>
-              {categoryCounts.map((c) => (
-                <button
-                  key={c.name}
-                  onClick={() => setSelectedCategory(selectedCategory === c.name ? null : c.name)}
-                  className={`text-xs px-2 py-1 rounded-md border transition-colors cursor-pointer ${
-                    selectedCategory === c.name
-                      ? 'border-violet-600 bg-violet-50 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300'
-                      : 'border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-violet-400'
-                  }`}
-                >
-                  {c.name} ({c.count})
-                </button>
-              ))}
+        <details className="group rounded-xl border border-white/10 bg-[#18181c]">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm text-neutral-300 hover:text-white [&::-webkit-details-marker]:hidden">
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            Filtros
+            {(starFilter || dateFrom || dateTo || selectedCategory) && (
+              <span className="text-xs text-violet-300">Activos</span>
+            )}
+            <ChevronDown size={16} aria-hidden="true" className="ml-auto transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+          </summary>
+          <div className="space-y-3 px-3 pb-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 flex flex-col gap-2">
+                <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Valoración</span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    aria-pressed={starFilter === null}
+                    onClick={() => setStarFilter(null)}
+                    className={`text-xs px-2 py-1 rounded-md border transition-colors cursor-pointer ${
+                      starFilter === null
+                        ? 'border-neutral-950 dark:border-neutral-100 bg-neutral-950 dark:bg-neutral-100 text-white dark:text-neutral-950'
+                        : 'border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-neutral-950 dark:hover:border-neutral-100'
+                    }`}
+                  >
+                    Todas
+                  </button>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      aria-label={`${star} ${star === 1 ? "estrella" : "estrellas"}`}
+                      aria-pressed={starFilter === star}
+                      onClick={() => setStarFilter(starFilter === star ? null : star)}
+                      className={`text-sm px-1.5 py-1 rounded-md transition-colors cursor-pointer ${
+                        starFilter === star
+                          ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 font-medium'
+                          : 'text-neutral-400 hover:text-amber-500'
+                      }`}
+                    >
+                      {'★'.repeat(star)}{'☆'.repeat(5 - star)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 flex flex-col gap-2">
+                <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Fecha</span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <input
+                    type="date"
+                    aria-label="Fecha inicial"
+                    value={dateFrom}
+                    onChange={(e) => setDateFrom(e.target.value)}
+                    className="text-xs px-2 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-950 dark:text-neutral-100 outline-none focus:border-neutral-950 dark:focus:border-neutral-400"
+                  />
+                  <span className="text-xs text-neutral-300">—</span>
+                  <input
+                    type="date"
+                    aria-label="Fecha final"
+                    value={dateTo}
+                    onChange={(e) => setDateTo(e.target.value)}
+                    className="text-xs px-2 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-950 dark:text-neutral-100 outline-none focus:border-neutral-950 dark:focus:border-neutral-400"
+                  />
+                  {(dateFrom || dateTo) && (
+                    <button
+                      onClick={() => { setDateFrom(''); setDateTo(''); }}
+                      className="text-xs text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 transition-colors cursor-pointer"
+                    >
+                      Limpiar
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
-            <p className="text-[11px] text-neutral-400">
-              💡 Combina categoría, valoración y fecha para encontrar las reseñas que buscas.
-            </p>
+
+            {categoryCounts.length > 0 && (
+              <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 flex flex-col gap-2">
+                <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Categoría</span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    aria-pressed={selectedCategory === null}
+                    onClick={() => setSelectedCategory(null)}
+                    className={`text-xs px-2 py-1 rounded-md border transition-colors cursor-pointer ${
+                      selectedCategory === null
+                        ? 'border-neutral-950 dark:border-neutral-100 bg-neutral-950 dark:bg-neutral-100 text-white dark:text-neutral-950'
+                        : 'border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-neutral-950 dark:hover:border-neutral-100'
+                    }`}
+                  >
+                    Todas
+                  </button>
+                  {categoryCounts.map((c) => (
+                    <button
+                      key={c.name}
+                      aria-pressed={selectedCategory === c.name}
+                      onClick={() => setSelectedCategory(selectedCategory === c.name ? null : c.name)}
+                      className={`text-xs px-2 py-1 rounded-md border transition-colors cursor-pointer ${
+                        selectedCategory === c.name
+                          ? 'border-violet-600 bg-violet-50 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300'
+                          : 'border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-violet-400'
+                      }`}
+                    >
+                      {c.name} ({c.count})
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        )}
+        </details>
 
         <div className={`${nCard} p-5 sm:p-6 flex flex-col gap-4`}>
           <div className="flex items-center justify-between">
@@ -377,8 +383,8 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
             </div>
             <span className="text-xs text-neutral-400">
               {selectedCategory
-                ? `${filtered.length} reseñas · Categoría: ${selectedCategory}`
-                : `${filtered.length} ${bpConnected ? 'mostradas' : 'mostradas (máx. 5 sin conectar)'}`}
+                ? `${Math.min(filtered.length, 10)} mostradas · Categoría: ${selectedCategory}`
+                : `${Math.min(filtered.length, 10)} mostradas${bpConnected ? '' : ' · últimas 5 sin conectar'}`}
             </span>
           </div>
 
@@ -404,35 +410,21 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
                     <span className="text-xs shrink-0" style={{ color: review.rating < 4 ? '#ef4444' : '#f59e0b' }}>
                       {'★'.repeat(review.rating)}
                     </span>
-                    {review.rating < 4 && (
-                      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 shrink-0">Crítica</span>
-                    )}
-                    {features?.includes('ai-responses') ? (
+                    {features?.includes('ai-responses') && (
                       <button
                         onClick={(event) => {
                           responseTrigger.current = event.currentTarget;
                           setResponseModal({ ...review, placeId: data.placeId });
                         }}
                         aria-label={`Abrir asistente de respuesta para ${review.authorName}`}
-                        className="text-[10px] font-medium px-2 py-0.5 rounded bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 hover:bg-violet-200 dark:hover:bg-violet-800/40 transition-colors disabled:opacity-50 shrink-0"
+                        className="text-xs font-medium px-2 py-1 rounded-md text-violet-300 hover:bg-violet-500/15 transition-colors shrink-0"
                       >
                         <span className="sm:hidden">IA</span>
                         <span className="hidden sm:inline">Responder con IA</span>
                       </button>
-                    ) : (
-                      <a
-                        href="/pricing"
-                        className="text-[10px] font-medium px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-400 hover:text-neutral-600 transition-colors shrink-0"
-                      >
-                        <span className="sm:hidden">IA</span>
-                        <span className="hidden sm:inline">IA disponible en Avanzado</span>
-                      </a>
                     )}
-                    <span className="text-xs text-neutral-400 ml-auto hidden sm:inline shrink-0">
+                    <span className="text-xs text-neutral-400 ml-auto shrink-0">
                       {fmtDate(review.time)}
-                    </span>
-                    <span className="text-xs text-neutral-400 shrink-0">
-                      {review.relativeTimeDescription}
                     </span>
                   </div>
                   {review.text && (
