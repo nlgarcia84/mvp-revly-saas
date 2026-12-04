@@ -47,7 +47,7 @@ const ProfilePage = () => {
         </p>
       </div>
 
-      <Card neumorphic>
+      <Card>
         <div className="flex items-center gap-3 px-6 py-4 border-b border-neutral-200 dark:border-neutral-800">
           <div className="w-10 h-10 rounded-full bg-neutral-950 text-white flex items-center justify-center text-sm font-semibold">
             {(name || email).charAt(0).toUpperCase()}

@@ -29,15 +29,15 @@ const BusinessSubnav = ({ businessId }: { businessId: string }) => {
   const isActive = (suffix: string) => {
     const base = `/business/${businessId}`;
     const target = suffix ? `${base}${suffix}` : base;
-    return pathname === target || pathname.startsWith(`${target}/`);
+    return pathname === target || (Boolean(suffix) && pathname.startsWith(`${target}/`));
   };
 
   return (
     <nav
       aria-label="Secciones del negocio"
-      className="sticky top-0 z-30 -mx-4 border-b border-[#1b1b1b] bg-[#0A0A0A]/95 px-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+      className="sticky top-0 z-30 min-w-0 rounded-xl border border-white/10 bg-(--dash-panel)/95 px-2 backdrop-blur"
     >
-      <div className="flex gap-1 overflow-x-auto py-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex gap-1 overflow-x-auto p-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {BUSINESS_TABS.map((tab) => {
           const active = isActive(tab.href);
           return (
@@ -45,10 +45,10 @@ const BusinessSubnav = ({ businessId }: { businessId: string }) => {
               key={tab.href}
               href={`/business/${businessId}${tab.href}`}
               aria-current={active ? 'page' : undefined}
-              className={`whitespace-nowrap text-xs sm:text-sm px-3 py-2 rounded-md border transition-colors ${
+              className={`inline-flex min-h-10 items-center whitespace-nowrap rounded-lg border px-3 text-sm transition-colors ${
                 active
-                  ? 'border-[#2a2a2a] bg-[#151515] font-medium text-white shadow-[inset_2px_2px_5px_#000]'
-                  : 'border-transparent text-neutral-500 hover:bg-[#111] hover:text-white'
+                  ? 'neumo-inset border-violet-400/25 bg-violet-500/10 font-medium text-violet-100'
+                  : 'border-transparent text-neutral-400 hover:bg-white/5 hover:text-white'
               }`}
             >
               {tab.label}

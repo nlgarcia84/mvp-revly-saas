@@ -4,18 +4,22 @@ import Link from "next/link";
 // primary   → fondo oscuro en light / claro en dark, siempre con contraste alto
 // secondary → superficie clara en light / oscura en dark
 // ─────────────────────────────────────────────────
-type Variant = "primary" | "secondary";
+type Variant = "primary" | "secondary" | "landing-primary" | "landing-secondary";
 
 const variantClass: Record<Variant, string> = {
   primary:
-    "border-[#202020] bg-neutral-950 text-white hover:bg-neutral-800 active:shadow-[inset_3px_3px_7px_#000,inset_-2px_-2px_5px_#333] dark:border-neutral-200 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 dark:active:shadow-[inset_3px_3px_7px_#a3a3a3,inset_-2px_-2px_5px_#fff]",
+    "border-[#202020] bg-neutral-950 text-white hover:bg-neutral-800 dark:border-neutral-200 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200",
   secondary:
-    "border-white/15 bg-white !text-black hover:bg-violet-100 hover:!text-black active:shadow-[inset_3px_3px_7px_#bbb,inset_-2px_-2px_5px_#fff] dark:border-neutral-700 dark:bg-neutral-900 dark:!text-neutral-100 dark:hover:bg-neutral-800 dark:active:shadow-[inset_3px_3px_7px_#000,inset_-2px_-2px_5px_#262626]",
+    "border-white/15 bg-white !text-black hover:bg-violet-100 hover:!text-black dark:border-neutral-700 dark:bg-neutral-900 dark:!text-neutral-100 dark:hover:bg-neutral-800",
+  "landing-primary":
+    "landing-button border-violet-100 bg-violet-50 text-stone-950 hover:border-violet-200 hover:bg-violet-100 active:border-violet-300 active:bg-violet-200",
+  "landing-secondary":
+    "landing-button border-white/25 bg-white/5 text-white hover:border-white/40 hover:bg-white/12 active:bg-white/18",
 };
 
 // ─── Clases base comunes a todas las variantes ───
 const baseClass =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-[18px] py-2.5 text-sm font-medium shadow-[4px_4px_10px_rgba(0,0,0,0.16),-3px_-3px_8px_#fff] dark:shadow-[4px_4px_10px_#000,-3px_-3px_8px_#151515] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#050505] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer";
+  "neumo-control inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-[18px] py-2.5 text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#050505] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer";
 
 // ─── Tipos para los tres modos de render ─────────
 // as="button" (default) → <button>

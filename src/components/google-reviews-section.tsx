@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState, useCallback, useMemo } from 'react';
-import { getBusinessGoogleReviews, getBusinessProfileStatus, replyToGoogleReview } from '@/actions/google-reviews';
-import { generateReviewResponse } from '@/actions/generate-response';
-import { nCard } from '@/components/ui/card';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { ChevronDown, MessageSquareReply, SlidersHorizontal } from 'lucide-react';
+import { getBusinessGoogleReviews } from '@/actions/google-reviews';
+import ReviewResponseAssistant, { type ReviewDraft } from '@/components/review-response-assistant';
+import { Card, nCard } from '@/components/ui/card';
 import SmartAnalyticsSection from '@/components/smart-analytics-section';
 import { deriveExternalReviewId, type ReviewSource } from '@/lib/review-analysis';
 import type { ReviewCategory } from '@/actions/review-analytics';
@@ -22,6 +23,7 @@ type GoogleData = {
     profilePhotoUrl: string;
     relativeTimeDescription: string;
     reviewName?: string;
+    hasReply?: boolean;
   }[];
 };
 
@@ -99,123 +101,17 @@ const ReviewToast = ({ review, onClose }: { review: BadReview; onClose: () => vo
   );
 };
 
-const ResponseModal = ({ text, authorName, placeId, googleLink, reviewName, businessId, onClose }: { text: string; authorName: string; placeId: string; googleLink?: string; reviewName?: string; businessId: string; onClose: () => void }) => {
-  const [copied, setCopied] = useState(false);
-  const [displayed, setDisplayed] = useState('');
-  const [publishing, setPublishing] = useState(false);
-  const [publishError, setPublishError] = useState('');
-  const [published, setPublished] = useState(false);
-
-  useEffect(() => {
-    setDisplayed('');
-    let i = 0;
-    const interval = setInterval(() => {
-      i++;
-      setDisplayed(text.slice(0, i));
-      if (i >= text.length) clearInterval(interval);
-    }, 15);
-    return () => clearInterval(interval);
-  }, [text]);
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handlePublish = async () => {
-    if (!reviewName) return;
-    setPublishing(true);
-    setPublishError('');
-    try {
-      const res = await replyToGoogleReview(businessId, reviewName, text);
-      if (res.ok) {
-        setPublished(true);
-      } else {
-        setPublishError(res.error ?? 'No se pudo publicar la respuesta.');
-      }
-    } catch (e) {
-      setPublishError(
-        e instanceof Error ? e.message : 'No se pudo publicar la respuesta.',
-      );
-    }
-    setPublishing(false);
-  };
-
-  return (
-    <>
-      <div className="fixed inset-0 bg-black/50 z-40" onClick={onClose} />
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-sm w-full max-w-lg p-6" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold">Respuesta para {authorName}</h3>
-            <button onClick={onClose} className="text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 text-lg leading-none cursor-pointer">&times;</button>
-          </div>
-          <div className={`${nCard} p-4 mb-4 text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-wrap max-h-96 overflow-y-auto`}>
-            {displayed}
-            {displayed.length < text.length && (
-              <span className="inline-block w-0.5 h-4 bg-neutral-950 dark:bg-neutral-100 ml-0.5 animate-pulse align-text-bottom" />
-            )}
-          </div>
-          {published ? (
-            <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-              Respuesta publicada en Google.
-            </p>
-          ) : (
-            <>
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  onClick={handleCopy}
-                  className="text-xs font-medium px-4 py-2 rounded-lg bg-neutral-950 dark:bg-neutral-100 text-white dark:text-neutral-950 hover:opacity-80 transition-opacity"
-                >
-                  {copied ? 'Copiado' : 'Copiar respuesta'}
-                </button>
-                {reviewName && (
-                  <button
-                    onClick={handlePublish}
-                    disabled={publishing}
-                    className="text-xs font-medium px-4 py-2 rounded-lg bg-violet-600 text-white hover:bg-violet-700 transition-colors disabled:opacity-50"
-                  >
-                    {publishing ? 'Publicando...' : 'Publicar en Google'}
-                  </button>
-                )}
-                <a
-                  href={googleLink || `https://www.google.com/maps/place/?q=place_id:${placeId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs font-medium px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
-                >
-                  Ir a Google a responder
-                </a>
-              </div>
-              {!reviewName && (
-                <p className="text-xs text-neutral-400 mt-3">
-                  Conecta Google Business Profile para publicar la respuesta directamente desde aquí.
-                </p>
-              )}
-            </>
-          )}
-          {publishError && (
-            <p className="text-xs text-red-500 mt-3">{publishError}</p>
-          )}
-        </div>
-      </div>
-    </>
-  );
-};
-
 const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId: string; googleLink?: string; features?: string[] }) => {
   const [data, setData] = useState<GoogleData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [bpConnected, setBpConnected] = useState(false);
   const [alerts, setAlerts] = useState<BadReview[]>([]);
   const [starFilter, setStarFilter] = useState<number | null>(null);
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
-  const [generating, setGenerating] = useState<string | null>(null);
-  const [responseModal, setResponseModal] = useState<{ text: string; authorName: string; placeId: string; reviewName?: string } | null>(null);
-  const [generateError, setGenerateError] = useState('');
+  const responseTrigger = useRef<HTMLButtonElement>(null);
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
+  const [responseModal, setResponseModal] = useState<ReviewDraft | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [categoryIndex, setCategoryIndex] = useState<Record<string, string[]>>({});
 
@@ -227,20 +123,6 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
     }
     setCategoryIndex(map);
   }, []);
-
-  const handleGenerate = async (review: { authorName: string; text: string; rating: number; reviewName?: string }, placeId: string) => {
-    const key = `${review.authorName}|${review.text.slice(0, 20)}`;
-    setGenerating(key);
-    setGenerateError('');
-    try {
-      const response = await generateReviewResponse(review.text, data?.name ?? '', review.rating);
-      setResponseModal({ text: response, authorName: review.authorName, placeId, reviewName: review.reviewName });
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Error al generar respuesta';
-      setGenerateError(msg);
-    }
-    setGenerating(null);
-  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -278,13 +160,6 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
     load();
   }, [load]);
 
-  // Comprueba si el negocio tiene Business Profile conectado
-  useEffect(() => {
-    getBusinessProfileStatus(businessId)
-      .then((status) => setBpConnected(status.connected))
-      .catch(() => setBpConnected(false));
-  }, [businessId]);
-
   // Categorías de cada reseña (desde ReviewAnalysis persistido; sin Groq).
   const categoriesOf = (review: GoogleData['reviews'][number]): string[] => {
     if (!data) return [];
@@ -307,6 +182,26 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, categoryIndex]);
 
+  const hasReplyStatus = data?.source === 'google-business-profile';
+  const canDraft = features?.includes('ai-responses');
+  const pending = hasReplyStatus ? data.reviews.filter((review) => review.hasReply === false) : [];
+  const firstPending = pending.find((review) => review.reviewName);
+
+  const openAssistant = (review: Omit<ReviewDraft, 'placeId'>, trigger: HTMLButtonElement) => {
+    if (!data) return;
+    responseTrigger.current = trigger;
+    setResponseModal({ ...review, placeId: data.placeId, reviewName: hasReplyStatus ? review.reviewName : undefined });
+  };
+
+  const markResponded = (reviewName: string) => {
+    setData((current) => current && {
+      ...current,
+      reviews: current.reviews.map((review) =>
+        review.reviewName === reviewName ? { ...review, hasReply: true } : review,
+      ),
+    });
+  };
+
   const filtered = data?.reviews.filter((r) => {
     if (selectedCategory) {
       const cats = categoriesOf(r);
@@ -325,6 +220,10 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
     }
     return true;
   }) ?? [];
+
+  if (hasReplyStatus) {
+    filtered.sort((a, b) => Number(b.hasReply === false) - Number(a.hasReply === false));
+  }
 
   if (loading) {
     return (
@@ -366,127 +265,145 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
         <ReviewToast key={i} review={r} onClose={() => setAlerts((prev) => prev.filter((_, j) => j !== i))} />
       ))}
       <div className="flex flex-col gap-4 stagger">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <svg viewBox="0 0 48 48" className="w-5 h-5">
-              <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
-              <path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
-              <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
-              <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z" />
-            </svg>
-            <h2 className="text-sm font-medium text-blue-600 uppercase tracking-wider flex items-center gap-2">
-              Reseñas de Google
-              {bpConnected && (
-                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 normal-case tracking-normal">
-                  Todas
-                </span>
-              )}
-            </h2>
+        <Card className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 px-4 py-4 sm:px-5">
+          <div className="min-w-0">
+            <h2 ref={reviewHeading} tabIndex={-1} className="rounded-sm text-base font-semibold">Reseñas de Google</h2>
+            {hasReplyStatus && (
+              <p role="status" className="mt-1 text-sm text-neutral-300">
+                {pending.length > 0
+                  ? `${pending.length} ${pending.length === 1 ? 'reseña pendiente' : 'reseñas pendientes'} de respuesta`
+                  : 'Al día con las respuestas'}
+              </p>
+            )}
           </div>
-          <button
-            onClick={load}
-            className="text-xs px-3 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-neutral-950 dark:hover:border-neutral-100 transition-colors"
-          >
-            Actualizar
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 flex flex-col gap-2">
-            <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Valoración</span>
-            <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex flex-wrap items-center gap-2">
+            {features && !canDraft && (
+              <a href="/pricing" className="rounded-lg px-3 py-2 text-sm text-neutral-300 hover:bg-white/5">
+                Ver planes con IA
+              </a>
+            )}
+            <button type="button" onClick={load} className="min-h-10 rounded-lg border border-white/15 px-3 text-sm text-neutral-300 hover:bg-white/5 hover:text-white">
+              Actualizar
+            </button>
+            {canDraft && firstPending && (
               <button
-                onClick={() => setStarFilter(null)}
-                className={`text-xs px-2 py-1 rounded-md border transition-colors cursor-pointer ${
-                  starFilter === null
-                    ? 'border-neutral-950 dark:border-neutral-100 bg-neutral-950 dark:bg-neutral-100 text-white dark:text-neutral-950'
-                    : 'border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-neutral-950 dark:hover:border-neutral-100'
-                }`}
+                type="button"
+                onClick={(event) => openAssistant(firstPending, event.currentTarget)}
+                className="neumo-control inline-flex min-h-10 items-center gap-2 rounded-lg bg-violet-700 px-3 text-sm font-medium text-white transition-colors hover:bg-violet-800"
               >
-                Todas
+                <MessageSquareReply size={16} aria-hidden="true" />
+                Responder primera pendiente
               </button>
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  onClick={() => setStarFilter(starFilter === star ? null : star)}
-                  className={`text-sm px-1.5 py-1 rounded-md transition-colors cursor-pointer ${
-                    starFilter === star
-                      ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 font-medium'
-                      : 'text-neutral-400 hover:text-amber-500'
-                  }`}
-                >
-                  {'★'.repeat(star)}{'☆'.repeat(5 - star)}
-                </button>
-              ))}
-            </div>
+            )}
           </div>
-          <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 flex flex-col gap-2">
-            <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Fecha</span>
-            <div className="flex items-center gap-2 flex-wrap">
-              <input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="text-xs px-2 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-950 dark:text-neutral-100 outline-none focus:border-neutral-950 dark:focus:border-neutral-400"
-              />
-              <span className="text-xs text-neutral-300">—</span>
-              <input
-                type="date"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="text-xs px-2 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-950 dark:text-neutral-100 outline-none focus:border-neutral-950 dark:focus:border-neutral-400"
-              />
-              {(dateFrom || dateTo) && (
-                <button
-                  onClick={() => { setDateFrom(''); setDateTo(''); }}
-                  className="text-xs text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 transition-colors cursor-pointer"
-                >
-                  Limpiar
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+        </Card>
 
-        {categoryCounts.length > 0 && (
-          <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 flex flex-col gap-2">
-            <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Categoría</span>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <button
-                onClick={() => setSelectedCategory(null)}
-                className={`text-xs px-2 py-1 rounded-md border transition-colors cursor-pointer ${
-                  selectedCategory === null
-                    ? 'border-neutral-950 dark:border-neutral-100 bg-neutral-950 dark:bg-neutral-100 text-white dark:text-neutral-950'
-                    : 'border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-neutral-950 dark:hover:border-neutral-100'
-                }`}
-              >
-                Todas
-              </button>
-              {categoryCounts.map((c) => (
-                <button
-                  key={c.name}
-                  onClick={() => setSelectedCategory(selectedCategory === c.name ? null : c.name)}
-                  className={`text-xs px-2 py-1 rounded-md border transition-colors cursor-pointer ${
-                    selectedCategory === c.name
-                      ? 'border-violet-600 bg-violet-50 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300'
-                      : 'border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-violet-400'
-                  }`}
-                >
-                  {c.name} ({c.count})
-                </button>
-              ))}
+        <details className="group rounded-xl border border-white/10 bg-(--dash-panel)">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm text-neutral-300 hover:text-white [&::-webkit-details-marker]:hidden">
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            Filtros
+            {(starFilter || dateFrom || dateTo || selectedCategory) && (
+              <span className="text-xs text-violet-300">Activos</span>
+            )}
+            <ChevronDown size={16} aria-hidden="true" className="ml-auto transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+          </summary>
+          <div className="space-y-3 px-3 pb-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 flex flex-col gap-2">
+                <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Valoración</span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    aria-pressed={starFilter === null}
+                    onClick={() => setStarFilter(null)}
+                    className={`text-xs px-2 py-1 rounded-md border transition-colors cursor-pointer ${
+                      starFilter === null
+                        ? 'border-neutral-950 dark:border-neutral-100 bg-neutral-950 dark:bg-neutral-100 text-white dark:text-neutral-950'
+                        : 'border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-neutral-950 dark:hover:border-neutral-100'
+                    }`}
+                  >
+                    Todas
+                  </button>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      aria-label={`${star} ${star === 1 ? "estrella" : "estrellas"}`}
+                      aria-pressed={starFilter === star}
+                      onClick={() => setStarFilter(starFilter === star ? null : star)}
+                      className={`text-sm px-1.5 py-1 rounded-md transition-colors cursor-pointer ${
+                        starFilter === star
+                          ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 font-medium'
+                          : 'text-neutral-400 hover:text-amber-500'
+                      }`}
+                    >
+                      {'★'.repeat(star)}{'☆'.repeat(5 - star)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 flex flex-col gap-2">
+                <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Fecha</span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <input
+                    type="date"
+                    aria-label="Fecha inicial"
+                    value={dateFrom}
+                    onChange={(e) => setDateFrom(e.target.value)}
+                    className="text-xs px-2 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-950 dark:text-neutral-100 outline-none focus:border-neutral-950 dark:focus:border-neutral-400"
+                  />
+                  <span className="text-xs text-neutral-300">—</span>
+                  <input
+                    type="date"
+                    aria-label="Fecha final"
+                    value={dateTo}
+                    onChange={(e) => setDateTo(e.target.value)}
+                    className="text-xs px-2 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-950 dark:text-neutral-100 outline-none focus:border-neutral-950 dark:focus:border-neutral-400"
+                  />
+                  {(dateFrom || dateTo) && (
+                    <button
+                      onClick={() => { setDateFrom(''); setDateTo(''); }}
+                      className="text-xs text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 transition-colors cursor-pointer"
+                    >
+                      Limpiar
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
-            <p className="text-[11px] text-neutral-400">
-              💡 Combina categoría, valoración y fecha para encontrar las reseñas que buscas.
-            </p>
-          </div>
-        )}
 
-        {generateError && (
-          <div className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-4 py-2.5 rounded-lg border border-red-200 dark:border-red-800">
-            {generateError}
+            {categoryCounts.length > 0 && (
+              <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 flex flex-col gap-2">
+                <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Categoría</span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    aria-pressed={selectedCategory === null}
+                    onClick={() => setSelectedCategory(null)}
+                    className={`text-xs px-2 py-1 rounded-md border transition-colors cursor-pointer ${
+                      selectedCategory === null
+                        ? 'border-neutral-950 dark:border-neutral-100 bg-neutral-950 dark:bg-neutral-100 text-white dark:text-neutral-950'
+                        : 'border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-neutral-950 dark:hover:border-neutral-100'
+                    }`}
+                  >
+                    Todas
+                  </button>
+                  {categoryCounts.map((c) => (
+                    <button
+                      key={c.name}
+                      aria-pressed={selectedCategory === c.name}
+                      onClick={() => setSelectedCategory(selectedCategory === c.name ? null : c.name)}
+                      className={`text-xs px-2 py-1 rounded-md border transition-colors cursor-pointer ${
+                        selectedCategory === c.name
+                          ? 'border-violet-600 bg-violet-50 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300'
+                          : 'border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-violet-400'
+                      }`}
+                    >
+                      {c.name} ({c.count})
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        )}
+        </details>
 
         <div className={`${nCard} p-5 sm:p-6 flex flex-col gap-4`}>
           <div className="flex items-center justify-between">
@@ -503,16 +420,16 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
             </div>
             <span className="text-xs text-neutral-400">
               {selectedCategory
-                ? `${filtered.length} reseñas · Categoría: ${selectedCategory}`
-                : `${filtered.length} ${bpConnected ? 'mostradas' : 'mostradas (máx. 5 sin conectar)'}`}
+                ? `${Math.min(filtered.length, 10)} mostradas · Categoría: ${selectedCategory}`
+                : `${Math.min(filtered.length, 10)} mostradas${hasReplyStatus ? '' : ' · últimas disponibles'}`}
             </span>
           </div>
 
           {filtered.length > 0 ? (
             <div className="flex flex-col gap-3">
-              {filtered.slice(0, 10).map((review, i) => (
+              {filtered.slice(0, 10).map((review) => (
                 <div
-                  key={i}
+                  key={review.reviewName ?? deriveExternalReviewId(review, (data.source as ReviewSource) ?? 'google-places')}
                   className="border-t border-neutral-200 dark:border-neutral-800 pt-3"
                 >
                   <div className="flex items-center gap-1.5 sm:gap-2 mb-1 flex-wrap">
@@ -530,32 +447,22 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
                     <span className="text-xs shrink-0" style={{ color: review.rating < 4 ? '#ef4444' : '#f59e0b' }}>
                       {'★'.repeat(review.rating)}
                     </span>
-                    {review.rating < 4 && (
-                      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 shrink-0">Crítica</span>
+                    {hasReplyStatus && review.hasReply === false && (
+                      <span className="text-xs text-neutral-300">Pendiente</span>
                     )}
-                    {features?.includes('ai-responses') ? (
+                    {canDraft && (
                       <button
-                        onClick={() => handleGenerate(review, data.placeId)}
-                        disabled={generating === `${review.authorName}|${review.text.slice(0, 20)}`}
-                        className="text-[10px] font-medium px-2 py-0.5 rounded bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 hover:bg-violet-200 dark:hover:bg-violet-800/40 transition-colors disabled:opacity-50 shrink-0"
+                        type="button"
+                        onClick={(event) => openAssistant(review, event.currentTarget)}
+                        aria-label={`Abrir asistente de respuesta para ${review.authorName}`}
+                        className="min-h-9 shrink-0 rounded-md px-2 text-xs font-medium text-neutral-200 transition-colors hover:bg-white/8 hover:text-white"
                       >
                         <span className="sm:hidden">IA</span>
-                        <span className="hidden sm:inline">{generating === `${review.authorName}|${review.text.slice(0, 20)}` ? 'Generando...' : 'Generar respuesta con IA'}</span>
+                        <span className="hidden sm:inline">Responder con IA</span>
                       </button>
-                    ) : (
-                      <a
-                        href="/pricing"
-                        className="text-[10px] font-medium px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-400 hover:text-neutral-600 transition-colors shrink-0"
-                      >
-                        <span className="sm:hidden">IA</span>
-                        <span className="hidden sm:inline">IA disponible en Avanzado</span>
-                      </a>
                     )}
-                    <span className="text-xs text-neutral-400 ml-auto hidden sm:inline shrink-0">
+                    <span className="text-xs text-neutral-400 ml-auto shrink-0">
                       {fmtDate(review.time)}
-                    </span>
-                    <span className="text-xs text-neutral-400 shrink-0">
-                      {review.relativeTimeDescription}
                     </span>
                   </div>
                   {review.text && (
@@ -589,14 +496,17 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
       />
 
       {responseModal && (
-        <ResponseModal
-          text={responseModal.text}
-          authorName={responseModal.authorName}
-          placeId={responseModal.placeId}
-          reviewName={responseModal.reviewName}
+        <ReviewResponseAssistant
+          review={responseModal}
+          businessName={data.name}
           businessId={businessId}
           googleLink={googleLink}
           onClose={() => setResponseModal(null)}
+          onPublished={markResponded}
+          restoreFocus={() => {
+            if (responseTrigger.current?.isConnected) responseTrigger.current.focus();
+            else reviewHeading.current?.focus();
+          }}
         />
       )}
     </>

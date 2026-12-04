@@ -30,7 +30,7 @@ const SignUpPage = () => {
             <BackButton label="Volver al inicio" href="/" />
           </div>
           <span className="text-lg font-semibold text-white">Revly</span>
-          <div className="w-full bg-neutral-900 border border-neutral-800 rounded-xl p-6 sm:p-7 text-center">
+          <div className="neumo-raised neumo-form w-full bg-neutral-900 border border-neutral-800 rounded-xl p-6 sm:p-7 text-center">
             <h1 className="text-lg font-semibold text-white mb-1">
               Revisa tu email
             </h1>
@@ -55,7 +55,7 @@ const SignUpPage = () => {
         </div>
         <span className="text-lg font-semibold text-white">Revly</span>
 
-        <div className="w-full bg-neutral-900 border border-neutral-800 rounded-xl p-6 sm:p-7 relative overflow-hidden">
+        <div className="neumo-raised neumo-form w-full bg-neutral-900 border border-neutral-800 rounded-xl p-6 sm:p-7 relative overflow-hidden">
           <div
             className={`transition-all duration-300 ${pending ? "opacity-0 scale-95 pointer-events-none" : ""}`}
           >
