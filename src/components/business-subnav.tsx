@@ -35,7 +35,7 @@ const BusinessSubnav = ({ businessId }: { businessId: string }) => {
   return (
     <nav
       aria-label="Secciones del negocio"
-      className="sticky top-0 z-30 min-w-0 rounded-xl border border-white/10 bg-[#19191e]/95 px-2 backdrop-blur"
+      className="sticky top-0 z-30 min-w-0 rounded-xl border border-white/10 bg-(--dash-panel)/95 px-2 backdrop-blur"
     >
       <div className="flex gap-1 overflow-x-auto p-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {BUSINESS_TABS.map((tab) => {
@@ -47,7 +47,7 @@ const BusinessSubnav = ({ businessId }: { businessId: string }) => {
               aria-current={active ? 'page' : undefined}
               className={`inline-flex min-h-10 items-center whitespace-nowrap rounded-lg border px-3 text-sm transition-colors ${
                 active
-                  ? 'neumo-inset border-white/14 bg-[#141419] font-medium text-white'
+                  ? 'neumo-inset border-violet-400/25 bg-violet-500/10 font-medium text-violet-100'
                   : 'border-transparent text-neutral-400 hover:bg-white/5 hover:text-white'
               }`}
             >

@@ -65,7 +65,7 @@ export default function BusinessSummary() {
           {current && !current.summary ? (
             <p role="status" className="text-sm text-neutral-300">No se pudieron cargar las métricas.</p>
           ) : (
-            <dl aria-busy={loading || !current} className="neumo-inset grid grid-cols-1 divide-y divide-white/8 rounded-xl border border-white/10 bg-[#15151a] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <dl aria-busy={loading || !current} className="neumo-inset grid grid-cols-1 divide-y divide-white/8 rounded-xl border border-white/10 bg-(--dash-well) sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               {metrics.map(({ key, label }) => (
                 <div key={key} className="flex flex-col gap-1.5 px-4 py-3.5 sm:px-5 sm:py-4">
                   <dt className="text-sm text-neutral-300">{label}</dt>

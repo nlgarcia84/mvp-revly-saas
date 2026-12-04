@@ -32,7 +32,7 @@ export default function DashboardOverview({ name, planLabel, businesses }: Dashb
         </CardHeader>
         <CardContent>
           {businesses.length ? (
-            <ul className="neumo-inset divide-y divide-white/8 rounded-xl border border-white/10 bg-[#15151a] px-2 py-1">
+            <ul className="neumo-inset divide-y divide-white/8 rounded-xl border border-white/10 bg-(--dash-well) px-2 py-1">
               {businesses.map((business) => (
                 <li key={business.id}>
                   <Link href={`/business/${business.id}`} className="group flex min-h-14 items-center gap-3 rounded-lg px-3 text-sm hover:bg-white/5">
@@ -44,7 +44,7 @@ export default function DashboardOverview({ name, planLabel, businesses }: Dashb
               ))}
             </ul>
           ) : (
-            <div className="neumo-inset flex flex-col items-start gap-3 rounded-xl border border-white/10 bg-[#15151a] p-4 sm:p-5">
+            <div className="neumo-inset flex flex-col items-start gap-3 rounded-xl border border-white/10 bg-(--dash-well) p-4 sm:p-5">
               <p className="text-sm text-neutral-300">Añade tu primer negocio para gestionar sus reseñas y clientes.</p>
               <Button as="link" href="/business">Añadir negocio</Button>
             </div>

@@ -72,14 +72,18 @@ html.dark body {
 }
 
 .dashboard-surface {
-  --dash-bg: #1a1a1e;
-  --dash-panel: #18181c;
-  --dash-border: rgb(255 255 255 / 0.15);
-  --neumo-raised: 8px 8px 18px #101013, -5px -5px 13px #25252b;
-  --neumo-inset: inset 3px 3px 7px #101013, inset -2px -2px 6px #27272d;
-  --neumo-card: linear-gradient(145deg, #242429, #1d1d22);
+  --dash-bg: #08080a;
+  --dash-panel: #111116;
+  --dash-well: #0c0c11;
+  --dash-border: rgb(255 255 255 / 0.13);
+  --neumo-raised: 6px 6px 18px rgb(0 0 0 / 0.5), -3px -3px 12px rgb(155 118 255 / 0.06);
+  --neumo-inset: inset 2px 2px 6px rgb(0 0 0 / 0.58), inset -2px -2px 5px rgb(167 139 250 / 0.07);
+  --neumo-card: linear-gradient(145deg, #15141e, #0e0e13);
   --neumo-card-border: rgb(255 255 255 / 0.12);
   background-color: var(--dash-bg);
+  background-image:
+    radial-gradient(ellipse at 86% 0%, rgb(124 58 237 / 0.12), transparent 32rem),
+    radial-gradient(ellipse at 0% 50%, rgb(34 211 238 / 0.035), transparent 25rem);
   color: #f5f5f5;
 }
 

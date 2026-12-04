@@ -261,7 +261,7 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
           </div>
         </div>
 
-        <details className="group rounded-xl border border-white/10 bg-[#18181c]">
+        <details className="group rounded-xl border border-white/10 bg-(--dash-panel)">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm text-neutral-300 hover:text-white [&::-webkit-details-marker]:hidden">
             <SlidersHorizontal size={15} aria-hidden="true" />
             Filtros
