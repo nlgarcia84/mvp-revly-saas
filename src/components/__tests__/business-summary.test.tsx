@@ -31,7 +31,7 @@ it('shows three rating rings and marks Places results as a sample', async () => 
 
   render(<BusinessSummary />);
 
-  const chart = within((await screen.findByText('Basado en las últimas reseñas disponibles de Google.')).closest('[data-slot="card"]') as HTMLElement);
+  const chart = within((await screen.findByText('4 reseñas analizadas · últimas disponibles en Google')).closest('[data-slot="card"]') as HTMLElement);
   expect(chart.getByText('50%')).toBeInTheDocument();
   expect(chart.getAllByText('25%')).toHaveLength(2);
   expect(chart.getAllByRole('img', { hidden: true })).toHaveLength(3);

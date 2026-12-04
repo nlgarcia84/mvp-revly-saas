@@ -1,31 +1,39 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { generateReviewResponse } from '@/actions/generate-response';
-import { getBusinessGoogleReviews, getBusinessProfileStatus, replyToGoogleReview } from '@/actions/google-reviews';
+import { getBusinessGoogleReviews, replyToGoogleReview } from '@/actions/google-reviews';
 import GoogleReviewsSection from '@/components/google-reviews-section';
 
 jest.mock('@/actions/generate-response', () => ({ generateReviewResponse: jest.fn() }));
 jest.mock('@/actions/google-reviews', () => ({
   getBusinessGoogleReviews: jest.fn(),
-  getBusinessProfileStatus: jest.fn(),
   replyToGoogleReview: jest.fn(),
 }));
 jest.mock('@/components/smart-analytics-section', () => () => null);
 
-it('guides the owner through settings, editing and explicit publication', async () => {
-  jest.mocked(getBusinessProfileStatus).mockResolvedValue({ connected: true });
+it('opens the first pending review and updates the count after explicit publication', async () => {
   jest.mocked(getBusinessGoogleReviews).mockResolvedValue({
     name: 'Café',
     placeId: 'place-1',
     rating: 5,
-    userRatingsTotal: 1,
+    userRatingsTotal: 2,
     source: 'google-business-profile',
     reviews: [{
+      authorName: 'Luis',
+      text: 'Una reseña con respuesta',
+      rating: 5,
+      time: 1700100000,
+      relativeTimeDescription: 'hoy',
+      profilePhotoUrl: '',
+      hasReply: true,
+      reviewName: 'accounts/a/locations/l/reviews/answered',
+    }, {
       authorName: 'Ana',
       text: 'Muy buen café',
       rating: 5,
       time: 1700000000,
       relativeTimeDescription: 'hoy',
       profilePhotoUrl: '',
+      hasReply: false,
       reviewName: 'accounts/a/locations/l/reviews/r',
     }],
   });
@@ -33,7 +41,8 @@ it('guides the owner through settings, editing and explicit publication', async 
   jest.mocked(replyToGoogleReview).mockResolvedValue({ ok: true });
 
   render(<GoogleReviewsSection businessId="business-1" features={['ai-responses']} />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Abrir asistente de respuesta para Ana' }));
+  expect(await screen.findByText('1 reseña pendiente de respuesta')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Responder primera pendiente' }));
   const assistant = within(screen.getByRole('dialog', { name: 'Asistente de respuesta Revly' }));
   expect(generateReviewResponse).not.toHaveBeenCalled();
   expect(assistant.getByRole('radio', { name: /Cercano/ })).toBeChecked();
@@ -57,4 +66,34 @@ it('guides the owner through settings, editing and explicit publication', async 
   fireEvent.click(assistant.getByRole('button', { name: 'Publicar en Google' }));
   expect(await assistant.findByText('Respuesta publicada en Google.')).toBeInTheDocument();
   expect(replyToGoogleReview).toHaveBeenCalledWith('business-1', 'accounts/a/locations/l/reviews/r', 'Gracias, Ana. Nos alegra que te gustara el café.');
+  fireEvent.click(assistant.getByRole('button', { name: 'Cerrar asistente' }));
+  expect(screen.getByText('Al día con las respuestas')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Responder primera pendiente' })).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Reseñas de Google' })).toHaveFocus());
+});
+
+it('keeps the assistant available for Places without claiming a pending count', async () => {
+  jest.mocked(getBusinessGoogleReviews).mockResolvedValue({
+    name: 'Café',
+    placeId: 'place-1',
+    rating: 5,
+    userRatingsTotal: 1,
+    source: 'google-places',
+    reviews: [{
+      authorName: 'Ana', text: 'Buen café', rating: 5, time: 1700000000,
+      relativeTimeDescription: 'hoy', profilePhotoUrl: '', reviewName: 'places/1/reviews/2',
+    }],
+  });
+
+  render(<GoogleReviewsSection businessId="business-1" features={['ai-responses']} />);
+  const button = await screen.findByRole('button', { name: 'Abrir asistente de respuesta para Ana' });
+  expect(screen.queryByRole('button', { name: 'Responder primera pendiente' })).not.toBeInTheDocument();
+  expect(screen.queryByText('Al día con las respuestas')).not.toBeInTheDocument();
+
+  jest.mocked(generateReviewResponse).mockResolvedValue('Gracias por visitarnos.');
+  fireEvent.click(button);
+  const assistant = within(screen.getByRole('dialog', { name: 'Asistente de respuesta Revly' }));
+  fireEvent.click(assistant.getByRole('button', { name: 'Generar borrador' }));
+  expect(await assistant.findByText(/Conecta Google Business Profile para publicar/)).toBeInTheDocument();
+  expect(assistant.queryByRole('button', { name: 'Publicar en Google' })).not.toBeInTheDocument();
 });

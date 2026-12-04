@@ -32,7 +32,7 @@ const toneOptions = [
 }[];
 
 export default function ReviewResponseAssistant({
-  review, businessName, googleLink, businessId, onClose, restoreFocus,
+  review, businessName, googleLink, businessId, onClose, restoreFocus, onPublished,
 }: {
   review: ReviewDraft;
   businessName: string;
@@ -40,6 +40,7 @@ export default function ReviewResponseAssistant({
   businessId: string;
   onClose: () => void;
   restoreFocus: () => void;
+  onPublished: (reviewName: string) => void;
 }) {
   const { authorName, placeId, reviewName } = review;
   const [tone, setTone] = useState<NonNullable<ReviewResponsePreferences['tone']>>('cercano');
@@ -127,8 +128,12 @@ export default function ReviewResponseAssistant({
     setError('');
     try {
       const result = await replyToGoogleReview(businessId, reviewName, draft.trim());
-      if (result.ok) setPublished(true);
-      else setError(result.error ?? 'No se pudo publicar la respuesta.');
+      if (result.ok) {
+        setPublished(true);
+        onPublished(reviewName);
+      } else {
+        setError(result.error ?? 'No se pudo publicar la respuesta.');
+      }
     } catch {
       setError('No se pudo publicar la respuesta.');
     } finally {

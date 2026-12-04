@@ -99,6 +99,11 @@ html.dark body {
   box-shadow: var(--neumo-inset), 0 0 0 3px rgb(139 92 246 / 0.2);
 }
 
+.dashboard-surface :where(a, button, summary, input, textarea, select):focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 3px;
+}
+
 .dashboard-card {
   background: var(--neumo-card);
   color: var(--neumo-card-text);

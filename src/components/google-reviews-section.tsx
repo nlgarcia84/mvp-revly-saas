@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { ChevronDown, SlidersHorizontal } from 'lucide-react';
-import { getBusinessGoogleReviews, getBusinessProfileStatus } from '@/actions/google-reviews';
+import { ChevronDown, MessageSquareReply, SlidersHorizontal } from 'lucide-react';
+import { getBusinessGoogleReviews } from '@/actions/google-reviews';
 import ReviewResponseAssistant, { type ReviewDraft } from '@/components/review-response-assistant';
-import { nCard } from '@/components/ui/card';
+import { Card, nCard } from '@/components/ui/card';
 import SmartAnalyticsSection from '@/components/smart-analytics-section';
 import { deriveExternalReviewId, type ReviewSource } from '@/lib/review-analysis';
 import type { ReviewCategory } from '@/actions/review-analytics';
@@ -23,6 +23,7 @@ type GoogleData = {
     profilePhotoUrl: string;
     relativeTimeDescription: string;
     reviewName?: string;
+    hasReply?: boolean;
   }[];
 };
 
@@ -104,12 +105,12 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
   const [data, setData] = useState<GoogleData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [bpConnected, setBpConnected] = useState(false);
   const [alerts, setAlerts] = useState<BadReview[]>([]);
   const [starFilter, setStarFilter] = useState<number | null>(null);
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const responseTrigger = useRef<HTMLButtonElement>(null);
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
   const [responseModal, setResponseModal] = useState<ReviewDraft | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [categoryIndex, setCategoryIndex] = useState<Record<string, string[]>>({});
@@ -159,13 +160,6 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
     load();
   }, [load]);
 
-  // Comprueba si el negocio tiene Business Profile conectado
-  useEffect(() => {
-    getBusinessProfileStatus(businessId)
-      .then((status) => setBpConnected(status.connected))
-      .catch(() => setBpConnected(false));
-  }, [businessId]);
-
   // Categorías de cada reseña (desde ReviewAnalysis persistido; sin Groq).
   const categoriesOf = (review: GoogleData['reviews'][number]): string[] => {
     if (!data) return [];
@@ -188,6 +182,26 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, categoryIndex]);
 
+  const hasReplyStatus = data?.source === 'google-business-profile';
+  const canDraft = features?.includes('ai-responses');
+  const pending = hasReplyStatus ? data.reviews.filter((review) => review.hasReply === false) : [];
+  const firstPending = pending.find((review) => review.reviewName);
+
+  const openAssistant = (review: Omit<ReviewDraft, 'placeId'>, trigger: HTMLButtonElement) => {
+    if (!data) return;
+    responseTrigger.current = trigger;
+    setResponseModal({ ...review, placeId: data.placeId, reviewName: hasReplyStatus ? review.reviewName : undefined });
+  };
+
+  const markResponded = (reviewName: string) => {
+    setData((current) => current && {
+      ...current,
+      reviews: current.reviews.map((review) =>
+        review.reviewName === reviewName ? { ...review, hasReply: true } : review,
+      ),
+    });
+  };
+
   const filtered = data?.reviews.filter((r) => {
     if (selectedCategory) {
       const cats = categoriesOf(r);
@@ -206,6 +220,10 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
     }
     return true;
   }) ?? [];
+
+  if (hasReplyStatus) {
+    filtered.sort((a, b) => Number(b.hasReply === false) - Number(a.hasReply === false));
+  }
 
   if (loading) {
     return (
@@ -247,19 +265,38 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
         <ReviewToast key={i} review={r} onClose={() => setAlerts((prev) => prev.filter((_, j) => j !== i))} />
       ))}
       <div className="flex flex-col gap-4 stagger">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold">Reseñas de Google</h2>
-          <div className="flex items-center gap-2">
-            {features && !features.includes('ai-responses') && (
-              <a href="/pricing" className="rounded-lg px-3 py-2 text-xs text-neutral-300 hover:bg-white/5">
+        <Card className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 px-4 py-4 sm:px-5">
+          <div className="min-w-0">
+            <h2 ref={reviewHeading} tabIndex={-1} className="rounded-sm text-base font-semibold">Reseñas de Google</h2>
+            {hasReplyStatus && (
+              <p role="status" className="mt-1 text-sm text-neutral-300">
+                {pending.length > 0
+                  ? `${pending.length} ${pending.length === 1 ? 'reseña pendiente' : 'reseñas pendientes'} de respuesta`
+                  : 'Al día con las respuestas'}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {features && !canDraft && (
+              <a href="/pricing" className="rounded-lg px-3 py-2 text-sm text-neutral-300 hover:bg-white/5">
                 Ver planes con IA
               </a>
             )}
-            <button type="button" onClick={load} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-neutral-300 hover:bg-white/5">
+            <button type="button" onClick={load} className="min-h-10 rounded-lg border border-white/15 px-3 text-sm text-neutral-300 hover:bg-white/5 hover:text-white">
               Actualizar
             </button>
+            {canDraft && firstPending && (
+              <button
+                type="button"
+                onClick={(event) => openAssistant(firstPending, event.currentTarget)}
+                className="neumo-control inline-flex min-h-10 items-center gap-2 rounded-lg bg-violet-700 px-3 text-sm font-medium text-white transition-colors hover:bg-violet-800"
+              >
+                <MessageSquareReply size={16} aria-hidden="true" />
+                Responder primera pendiente
+              </button>
+            )}
           </div>
-        </div>
+        </Card>
 
         <details className="group rounded-xl border border-white/10 bg-(--dash-panel)">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm text-neutral-300 hover:text-white [&::-webkit-details-marker]:hidden">
@@ -384,15 +421,15 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
             <span className="text-xs text-neutral-400">
               {selectedCategory
                 ? `${Math.min(filtered.length, 10)} mostradas · Categoría: ${selectedCategory}`
-                : `${Math.min(filtered.length, 10)} mostradas${bpConnected ? '' : ' · últimas 5 sin conectar'}`}
+                : `${Math.min(filtered.length, 10)} mostradas${hasReplyStatus ? '' : ' · últimas disponibles'}`}
             </span>
           </div>
 
           {filtered.length > 0 ? (
             <div className="flex flex-col gap-3">
-              {filtered.slice(0, 10).map((review, i) => (
+              {filtered.slice(0, 10).map((review) => (
                 <div
-                  key={i}
+                  key={review.reviewName ?? deriveExternalReviewId(review, (data.source as ReviewSource) ?? 'google-places')}
                   className="border-t border-neutral-200 dark:border-neutral-800 pt-3"
                 >
                   <div className="flex items-center gap-1.5 sm:gap-2 mb-1 flex-wrap">
@@ -410,14 +447,15 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
                     <span className="text-xs shrink-0" style={{ color: review.rating < 4 ? '#ef4444' : '#f59e0b' }}>
                       {'★'.repeat(review.rating)}
                     </span>
-                    {features?.includes('ai-responses') && (
+                    {hasReplyStatus && review.hasReply === false && (
+                      <span className="text-xs text-neutral-300">Pendiente</span>
+                    )}
+                    {canDraft && (
                       <button
-                        onClick={(event) => {
-                          responseTrigger.current = event.currentTarget;
-                          setResponseModal({ ...review, placeId: data.placeId });
-                        }}
+                        type="button"
+                        onClick={(event) => openAssistant(review, event.currentTarget)}
                         aria-label={`Abrir asistente de respuesta para ${review.authorName}`}
-                        className="text-xs font-medium px-2 py-1 rounded-md text-violet-300 hover:bg-violet-500/15 transition-colors shrink-0"
+                        className="min-h-9 shrink-0 rounded-md px-2 text-xs font-medium text-neutral-200 transition-colors hover:bg-white/8 hover:text-white"
                       >
                         <span className="sm:hidden">IA</span>
                         <span className="hidden sm:inline">Responder con IA</span>
@@ -464,7 +502,11 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
           businessId={businessId}
           googleLink={googleLink}
           onClose={() => setResponseModal(null)}
-          restoreFocus={() => responseTrigger.current?.focus()}
+          onPublished={markResponded}
+          restoreFocus={() => {
+            if (responseTrigger.current?.isConnected) responseTrigger.current.focus();
+            else reviewHeading.current?.focus();
+          }}
         />
       )}
     </>

@@ -108,11 +108,11 @@ export default function BusinessSummary() {
         <CardContent>
           {totalRatings > 0 ? (
             <>
-              <dl className="neumo-inset grid grid-cols-3 divide-x divide-white/8 rounded-xl border border-white/10 bg-(--dash-well) p-2 sm:p-3">
+              <dl className="neumo-inset grid grid-cols-3 divide-x divide-white/8 rounded-xl border border-white/10 bg-(--dash-well) px-0.5 py-2 sm:p-3">
                 {ratings.map(({ label, color, count }) => {
                   const share = count / totalRatings;
                   return (
-                    <div key={label} className="flex min-w-0 flex-col items-center gap-2 px-1 py-2 text-center sm:px-3">
+                    <div key={label} className="flex min-w-0 flex-col items-center gap-2 px-0.5 py-2 text-center sm:px-3">
                       <dt className="text-xs font-medium text-neutral-200 sm:text-sm">{label}</dt>
                       <dd className="flex flex-col items-center gap-2">
                         <NeonDonut value={share} color={color} size={66} thickness={7}>
@@ -124,9 +124,10 @@ export default function BusinessSummary() {
                   );
                 })}
               </dl>
-              {reviews?.data?.source === 'google-places' && (
-                <p className="mt-2 text-xs text-neutral-400">Basado en las últimas reseñas disponibles de Google.</p>
-              )}
+              <p className="mt-3 text-xs text-neutral-400">
+                {totalRatings} {totalRatings === 1 ? 'reseña analizada' : 'reseñas analizadas'}
+                {reviews?.data?.source === 'google-places' && ' · últimas disponibles en Google'}
+              </p>
             </>
           ) : (
             <p role="status" className="text-sm text-neutral-300">
