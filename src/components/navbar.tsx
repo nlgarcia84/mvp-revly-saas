@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { signOut } from '@/actions/auth';
 
 const Navbar = ({
@@ -9,6 +10,34 @@ const Navbar = ({
   mobileOpen?: boolean;
   onMenuToggle: () => void;
 }) => {
+  const [time, setTime] = useState('');
+
+  // Reloj que se actualiza cada 30 segundos
+  useEffect(() => {
+    // Función que obtiene la fecha/hora actual en formato local
+    const update = () => {
+      const now = new Date();
+      // Fecha: "14 ene 2025"
+      const date = now.toLocaleDateString('es-ES', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+      // Hora: "14:30"
+      const hour = now.toLocaleTimeString('es-ES', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      setTime(`${date} · ${hour}`);
+    };
+    // Ejecuta inmediatamente al montar
+    update();
+    // Actualiza cada 30 segundos
+    const id = setInterval(update, 30_000);
+    // Limpia el intervalo al desmontar para evitar memory leaks
+    return () => clearInterval(id);
+  }, []);
+
   return (
     <header className="relative z-[60] flex h-14 shrink-0 items-center border-b border-white/10 bg-[#0b0b0f]/95 px-3 backdrop-blur-xl sm:px-5 lg:px-6">
       {/* Botón hamburguesa — solo visible en mobile (lg:hidden) */}
@@ -39,6 +68,21 @@ const Navbar = ({
 
       {/* Elementos alineados a la derecha */}
       <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
+        {/* LED verde de sesión activa → oculto texto en mobile */}
+        <span className="flex items-center gap-1.5 text-[11px] text-neutral-400">
+          <span aria-hidden="true" className="relative flex w-2 h-2">
+            <span className="absolute inline-flex w-full h-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
+            <span className="relative inline-flex w-2 h-2 rounded-full bg-emerald-500" />
+          </span>
+          <span className="sr-only sm:not-sr-only">Conectado</span>
+        </span>
+        {/* Reloj digital con tipografía monoespaciada — oculto en mobile */}
+        <span
+          className="hidden sm:inline text-xs text-neutral-400"
+          style={{ fontFamily: "'Share Tech Mono', monospace" }}
+        >
+          {time}
+        </span>
         <form action={signOut}>
           <button
             type="submit"
