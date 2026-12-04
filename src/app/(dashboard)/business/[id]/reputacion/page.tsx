@@ -7,6 +7,7 @@
 // sin Business Profile conectado solo se ven 5 reseñas.
 // ────────────────────────────────────────────────────
 
+import ReviewQrCard from "@/components/review-qr-card";
 import GoogleReviewsSection from '@/components/google-reviews-section';
 import { useBusiness } from '@/components/business-context';
 
@@ -50,6 +51,13 @@ const ReputacionPage = () => {
           Reseñas de Google y propuestas de mejora.
         </p>
       </div>
+
+      <ReviewQrCard
+        key={id}
+        businessName={business.name}
+        googleLink={business.googleLink}
+        settingsHref={`/business/${id}/settings`}
+      />
 
       <GoogleReviewsSection
         businessId={id}
