@@ -11,7 +11,7 @@ type DashboardOverviewProps = {
 
 export default function DashboardOverview({ name, planLabel, businesses }: DashboardOverviewProps) {
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6">
+    <div className="stagger mx-auto w-full max-w-5xl space-y-6">
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 py-1">
         <h1 className="text-2xl font-semibold tracking-tight text-neutral-50 sm:text-3xl">
           {name ? `Hola, ${name}` : 'Dashboard'}
