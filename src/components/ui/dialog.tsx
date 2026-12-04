@@ -5,18 +5,20 @@ import type { ComponentProps } from 'react';
 
 // shadcn/ui Dialog adapted to Revly's stone and neutral theme.
 export const Dialog = DialogPrimitive.Root;
+export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
 export function DialogContent({
   className,
+  overlayClassName,
   children,
   ...props
-}: ComponentProps<typeof DialogPrimitive.Content>) {
+}: ComponentProps<typeof DialogPrimitive.Content> & { overlayClassName?: string }) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
         data-slot="dialog-overlay"
-        className="fixed inset-0 z-50 bg-neutral-950/60 backdrop-blur-xs motion-safe:animate-[dialog-overlay-in_140ms_ease-out]"
+        className={`fixed inset-0 z-50 bg-neutral-950/60 backdrop-blur-xs motion-safe:animate-[dialog-overlay-in_140ms_ease-out] ${overlayClassName ?? ''}`}
       />
       <DialogPrimitive.Content
         data-slot="dialog-content"

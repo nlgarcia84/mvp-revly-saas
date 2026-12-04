@@ -31,14 +31,14 @@ const LandingChat = () => {
   const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
 
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const nextIdRef = useRef(1);
 
-  // Desplaza únicamente el contenedor interno de mensajes (nunca la página).
-  const scrollMessagesToBottom = useCallback(() => {
-    const container = messagesContainerRef.current;
-    if (container) container.scrollTop = container.scrollHeight;
+  const closeChat = useCallback(() => {
+    setOpen(false);
+    triggerRef.current?.focus({ preventScroll: true });
   }, []);
 
   // Al abrir, lleva el foco al botón de cerrar y muestra el mensaje de
@@ -55,11 +55,11 @@ const LandingChat = () => {
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") closeChat();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [closeChat, open]);
 
   // Al añadir una respuesta, hace scroll del contenedor interno de mensajes
   // hasta el final para mostrar la nueva respuesta (la respuesta queda
@@ -67,7 +67,10 @@ const LandingChat = () => {
   useEffect(() => {
     const container = messagesContainerRef.current;
     if (container) {
-      container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
     }
   }, [messages]);
 
@@ -101,10 +104,12 @@ const LandingChat = () => {
     <>
       {/* Botón flotante */}
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
+        aria-controls={open ? 'landing-help-dialog' : undefined}
         aria-expanded={open}
-        aria-label={open ? "Cerrar asistente" : "Abrir asistente de ayuda"}
+        aria-label={open ? "Cerrar panel de ayuda" : "Abrir asistente de ayuda"}
         className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-50 inline-flex max-w-[calc(100vw-32px)] items-center gap-2 rounded-full border border-stone-200 bg-neutral-950 px-5 py-3 text-sm font-medium text-white shadow-lg transition-all min-h-[52px] hover:bg-neutral-800 dark:border-neutral-700 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-neutral-300 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] sm:right-6"
       >
         <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -114,6 +119,7 @@ const LandingChat = () => {
       {/* Panel de chat */}
       {open && (
         <div
+          id="landing-help-dialog"
           role="dialog"
           aria-modal="false"
           aria-label="Asistente de Revly"
@@ -132,7 +138,7 @@ const LandingChat = () => {
             <button
               ref={closeButtonRef}
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={closeChat}
               aria-label="Cerrar asistente"
               className="rounded-md p-1.5 text-neutral-500 transition-colors hover:bg-stone-200 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
             >

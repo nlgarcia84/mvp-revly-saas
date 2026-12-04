@@ -517,3 +517,55 @@ html:not(.dark) .skeleton-shimmer {
   from { transform: rotate(0deg) scale(1.03); }
   to { transform: rotate(360deg) scale(1.03); }
 }
+
+.landing-button {
+  box-shadow: none;
+  user-select: none;
+  transition-property: background-color, border-color, color;
+}
+
+.landing :where(a, button),
+.landing-menu :where(a, button) {
+  -webkit-tap-highlight-color: rgb(167 139 250 / 0.18);
+}
+
+.landing :where(a, button):focus-visible,
+.landing-menu :where(a, button):focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 3px;
+}
+
+.landing ::selection,
+.landing-menu ::selection {
+  color: #fff;
+  background: #5b21b6;
+}
+
+.landing-menu-overlay {
+  z-index: 80;
+}
+
+[data-slot='dialog-content'].landing-menu {
+  z-index: 81;
+  border-color: rgb(255 255 255 / 0.15);
+  background: #111116;
+  color: #fff;
+}
+
+@media (min-width: 40rem) {
+  [data-slot='dialog-content'].landing-menu {
+    max-width: 28rem;
+  }
+}
+
+.landing-navbar {
+  background-color: rgb(8 8 10 / 0.96);
+  backdrop-filter: blur(18px);
+  transition: background-color 240ms ease, border-color 240ms ease, backdrop-filter 240ms ease;
+}
+
+.landing-navbar[data-scrolled='true'] {
+  background-color: transparent;
+  border-color: rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(20px) brightness(0.65);
+}

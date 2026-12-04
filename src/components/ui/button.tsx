@@ -4,13 +4,17 @@ import Link from "next/link";
 // primary   → fondo oscuro en light / claro en dark, siempre con contraste alto
 // secondary → superficie clara en light / oscura en dark
 // ─────────────────────────────────────────────────
-type Variant = "primary" | "secondary";
+type Variant = "primary" | "secondary" | "landing-primary" | "landing-secondary";
 
 const variantClass: Record<Variant, string> = {
   primary:
     "border-[#202020] bg-neutral-950 text-white hover:bg-neutral-800 dark:border-neutral-200 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200",
   secondary:
     "border-white/15 bg-white !text-black hover:bg-violet-100 hover:!text-black dark:border-neutral-700 dark:bg-neutral-900 dark:!text-neutral-100 dark:hover:bg-neutral-800",
+  "landing-primary":
+    "landing-button border-violet-100 bg-violet-50 text-stone-950 hover:border-violet-200 hover:bg-violet-100 active:border-violet-300 active:bg-violet-200",
+  "landing-secondary":
+    "landing-button border-white/25 bg-white/5 text-white hover:border-white/40 hover:bg-white/12 active:bg-white/18",
 };
 
 // ─── Clases base comunes a todas las variantes ───
