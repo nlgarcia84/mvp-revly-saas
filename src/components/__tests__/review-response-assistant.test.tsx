@@ -12,11 +12,6 @@ jest.mock('@/actions/google-reviews', () => ({
 jest.mock('@/components/smart-analytics-section', () => () => null);
 
 it('guides the owner through settings, editing and explicit publication', async () => {
-  Object.defineProperties(HTMLDialogElement.prototype, {
-    showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true; } },
-    close: { configurable: true, value(this: HTMLDialogElement) { this.open = false; } },
-  });
-
   jest.mocked(getBusinessProfileStatus).mockResolvedValue({ connected: true });
   jest.mocked(getBusinessGoogleReviews).mockResolvedValue({
     name: 'Café',
@@ -29,7 +24,7 @@ it('guides the owner through settings, editing and explicit publication', async 
       text: 'Muy buen café',
       rating: 5,
       time: 1700000000,
-      relativeTimeDescription: "hoy",
+      relativeTimeDescription: 'hoy',
       profilePhotoUrl: '',
       reviewName: 'accounts/a/locations/l/reviews/r',
     }],
@@ -42,11 +37,15 @@ it('guides the owner through settings, editing and explicit publication', async 
   const assistant = within(screen.getByRole('dialog', { name: 'Asistente de respuesta Revly' }));
   expect(generateReviewResponse).not.toHaveBeenCalled();
   fireEvent.change(assistant.getByLabelText('Tono'), { target: { value: 'formal' } });
-  fireEvent.change(assistant.getByLabelText(/Contexto para esta respuesta/), { target: { value: 'Tostamos en el local' } });
+  fireEvent.change(assistant.getByLabelText(/Contexto/), { target: { value: 'Tostamos en el local' } });
   fireEvent.change(assistant.getByLabelText(/Palabras o frases a evitar/), { target: { value: 'estimado cliente' } });
   fireEvent.click(assistant.getByRole('button', { name: 'Generar borrador' }));
 
+  const showComplete = await assistant.findByRole('button', { name: 'Mostrar texto completo' });
+  expect(assistant.getByRole('button', { name: 'Publicar en Google' })).toBeDisabled();
+  fireEvent.click(showComplete);
   const draft = await assistant.findByLabelText(/Revisa y edita el borrador/);
+  expect(draft).toHaveValue('Gracias por visitarnos.');
   expect(generateReviewResponse).toHaveBeenCalledWith('Muy buen café', 'Café', 5, {
     tone: 'formal', context: 'Tostamos en el local', avoid: 'estimado cliente',
   });

@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { getBusinessGoogleReviews, getBusinessProfileStatus, replyToGoogleReview } from '@/actions/google-reviews';
-import { generateReviewResponse, type ReviewResponsePreferences } from '@/actions/generate-response';
+import { getBusinessGoogleReviews, getBusinessProfileStatus } from '@/actions/google-reviews';
+import ReviewResponseAssistant, { type ReviewDraft } from '@/components/review-response-assistant';
 import { nCard } from '@/components/ui/card';
 import SmartAnalyticsSection from '@/components/smart-analytics-section';
 import { deriveExternalReviewId, type ReviewSource } from '@/lib/review-analysis';
@@ -99,184 +99,6 @@ const ReviewToast = ({ review, onClose }: { review: BadReview; onClose: () => vo
   );
 };
 
-type ReviewDraft = Pick<GoogleData['reviews'][number], 'authorName' | 'text' | 'rating' | 'reviewName'> & {
-  placeId: string;
-};
-
-const responseInputClass = 'mt-1 w-full rounded-md border border-stone-200 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800';
-
-const ResponseModal = ({ review, businessName, googleLink, businessId, onClose }: {
-  review: ReviewDraft;
-  businessName: string;
-  googleLink?: string;
-  businessId: string;
-  onClose: () => void;
-}) => {
-  const { authorName, placeId, reviewName } = review;
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [tone, setTone] = useState<NonNullable<ReviewResponsePreferences['tone']>>('cercano');
-  const [context, setContext] = useState('');
-  const [avoid, setAvoid] = useState('');
-  const [draft, setDraft] = useState<string | null>(null);
-  const [generating, setGenerating] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [publishing, setPublishing] = useState(false);
-  const [error, setError] = useState('');
-  const [published, setPublished] = useState(false);
-
-  useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    return () => element?.close();
-  }, []);
-
-  const handleGenerate = async () => {
-    setGenerating(true);
-    setError('');
-    setCopied(false);
-    try {
-      setDraft(await generateReviewResponse(review.text, businessName, review.rating, { tone, context, avoid }));
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'No se pudo generar el borrador.');
-    } finally {
-      setGenerating(false);
-    }
-  };
-
-  const handleCopy = async () => {
-    if (!draft?.trim()) return;
-    setError('');
-    try {
-      await navigator.clipboard.writeText(draft.trim());
-      setCopied(true);
-    } catch {
-      setError('No se pudo copiar. Puedes seleccionar el texto del borrador y copiarlo.');
-    }
-  };
-
-  const handlePublish = async () => {
-    if (!reviewName || !draft?.trim()) return;
-    setPublishing(true);
-    setError('');
-    try {
-      const result = await replyToGoogleReview(businessId, reviewName, draft.trim());
-      if (result.ok) {
-        setPublished(true);
-      } else {
-        setError(result.error ?? 'No se pudo publicar la respuesta.');
-      }
-    } catch {
-      setError('No se pudo publicar la respuesta.');
-    } finally {
-      setPublishing(false);
-    }
-  };
-
-  return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="review-assistant-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!publishing) onClose();
-      }}
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-xl border border-stone-200 bg-white p-5 text-stone-950 shadow-lg backdrop:bg-black/50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 sm:p-6"
-    >
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div>
-          <h3 id="review-assistant-title" className="font-semibold">Asistente de respuesta Revly</h3>
-          <p className="mt-1 text-sm text-stone-600 dark:text-neutral-400">Reseña de {authorName} · {review.rating}/5</p>
-        </div>
-        <button type="button" onClick={onClose} disabled={publishing} aria-label="Cerrar asistente" className="rounded px-2 text-2xl leading-none disabled:opacity-50">&times;</button>
-      </div>
-
-      {review.text && <blockquote className="mb-4 max-h-24 overflow-y-auto rounded-lg bg-stone-50 p-3 text-sm dark:bg-neutral-800">{review.text}</blockquote>}
-
-      {!published && (
-        <fieldset disabled={generating || publishing} className="mb-4 flex flex-col gap-3">
-          <legend className="mb-2 text-sm font-medium">1. Elige cómo quieres responder</legend>
-          <label className="text-sm">
-            Tono
-            <select className={responseInputClass} value={tone} onChange={(event) => setTone(event.target.value as typeof tone)}>
-              <option value="cercano">Cercano y natural</option>
-              <option value="profesional">Profesional y cordial</option>
-              <option value="formal">Formal y respetuoso</option>
-            </select>
-          </label>
-          <label className="text-sm">
-            Contexto para esta respuesta <span className="text-stone-500">(opcional)</span>
-            <textarea className={responseInputClass} rows={2} maxLength={500} value={context} onChange={(event) => setContext(event.target.value)} placeholder="Ej. El horario que menciona cambió esta semana." />
-            <span className="text-xs text-stone-600 dark:text-neutral-400">Incluye solo hechos que puedas mencionar en público.</span>
-          </label>
-          <label className="text-sm">
-            Palabras o frases a evitar <span className="text-stone-500">(opcional)</span>
-            <input className={responseInputClass} maxLength={200} value={avoid} onChange={(event) => setAvoid(event.target.value)} placeholder="Ej. inconveniente, estimado cliente" />
-            <span className="text-xs text-stone-600 dark:text-neutral-400">Sepáralas con comas.</span>
-          </label>
-          <button type="button" onClick={handleGenerate} className="self-start rounded-lg bg-violet-700 px-4 py-2 text-sm font-medium text-white hover:bg-violet-800 disabled:opacity-50">
-            {generating ? 'Generando borrador…' : draft !== null ? 'Volver a generar' : 'Generar borrador'}
-          </button>
-          {generating && <p role="status" className="text-xs text-stone-600 dark:text-neutral-400">Preparando tu respuesta.</p>}
-        </fieldset>
-      )}
-
-      {draft !== null && !published && (
-        <label className="mb-4 block text-sm font-medium">
-          2. Revisa y edita el borrador
-          <textarea className={responseInputClass} rows={5} value={draft} disabled={generating || publishing} onChange={(event) => {
-            setDraft(event.target.value);
-            setCopied(false);
-          }} />
-        </label>
-      )}
-      {published ? (
-        <p role="status" className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
-          Respuesta publicada en Google.
-        </p>
-      ) : (
-        <>
-          <div className="flex flex-wrap items-center gap-3">
-            {draft !== null && (
-              <button
-                type="button"
-                onClick={handleCopy}
-                disabled={!draft.trim() || generating || publishing}
-                className="rounded-lg bg-neutral-950 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-950"
-              >
-                {copied ? 'Copiado' : 'Copiar respuesta'}
-              </button>
-            )}
-            {reviewName && draft !== null && (
-              <button
-                type="button"
-                onClick={handlePublish}
-                disabled={!draft.trim() || publishing || generating}
-                className="rounded-lg bg-violet-700 px-4 py-2 text-sm font-medium text-white hover:bg-violet-800 disabled:opacity-50"
-              >
-                {publishing ? 'Publicando…' : 'Publicar en Google'}
-              </button>
-            )}
-            <a
-              href={googleLink || `https://www.google.com/maps/place/?q=place_id:${placeId}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm font-medium text-blue-700 underline dark:text-blue-400"
-            >
-              Ir a Google a responder
-            </a>
-          </div>
-          {!reviewName && (
-            <p className="mt-3 text-xs text-stone-600 dark:text-neutral-400">
-              Conecta Google Business Profile para publicar directamente desde Revly.
-            </p>
-          )}
-        </>
-      )}
-      {error && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
-    </dialog>
-  );
-};
-
 const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId: string; googleLink?: string; features?: string[] }) => {
   const [data, setData] = useState<GoogleData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -286,6 +108,7 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
   const [starFilter, setStarFilter] = useState<number | null>(null);
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const responseTrigger = useRef<HTMLButtonElement>(null);
   const [responseModal, setResponseModal] = useState<ReviewDraft | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [categoryIndex, setCategoryIndex] = useState<Record<string, string[]>>({});
@@ -586,7 +409,10 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
                     )}
                     {features?.includes('ai-responses') ? (
                       <button
-                        onClick={() => setResponseModal({ ...review, placeId: data.placeId })}
+                        onClick={(event) => {
+                          responseTrigger.current = event.currentTarget;
+                          setResponseModal({ ...review, placeId: data.placeId });
+                        }}
                         aria-label={`Abrir asistente de respuesta para ${review.authorName}`}
                         className="text-[10px] font-medium px-2 py-0.5 rounded bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 hover:bg-violet-200 dark:hover:bg-violet-800/40 transition-colors disabled:opacity-50 shrink-0"
                       >
@@ -640,12 +466,13 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
       />
 
       {responseModal && (
-        <ResponseModal
+        <ReviewResponseAssistant
           review={responseModal}
           businessName={data.name}
           businessId={businessId}
           googleLink={googleLink}
           onClose={() => setResponseModal(null)}
+          restoreFocus={() => responseTrigger.current?.focus()}
         />
       )}
     </>

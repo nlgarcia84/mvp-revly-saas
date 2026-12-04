@@ -444,3 +444,13 @@ html:not(.dark) .skeleton-shimmer {
   animation: neon-dot-pulse 3.2s ease-in-out infinite;
   transform-origin: center;
 }
+
+@keyframes dialog-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dialog-enter {
+  from { opacity: 0; transform: translateY(0.5rem) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
