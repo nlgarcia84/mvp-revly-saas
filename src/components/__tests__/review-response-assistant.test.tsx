@@ -36,7 +36,10 @@ it('guides the owner through settings, editing and explicit publication', async 
   fireEvent.click(await screen.findByRole('button', { name: 'Abrir asistente de respuesta para Ana' }));
   const assistant = within(screen.getByRole('dialog', { name: 'Asistente de respuesta Revly' }));
   expect(generateReviewResponse).not.toHaveBeenCalled();
-  fireEvent.change(assistant.getByLabelText('Tono'), { target: { value: 'formal' } });
+  expect(assistant.getByRole('radio', { name: /Cercano/ })).toBeChecked();
+  const formalTone = assistant.getByRole('radio', { name: /Formal/ });
+  fireEvent.click(formalTone);
+  expect(formalTone).toBeChecked();
   fireEvent.change(assistant.getByLabelText(/Contexto/), { target: { value: 'Tostamos en el local' } });
   fireEvent.change(assistant.getByLabelText(/Palabras o frases a evitar/), { target: { value: 'estimado cliente' } });
   fireEvent.click(assistant.getByRole('button', { name: 'Generar borrador' }));

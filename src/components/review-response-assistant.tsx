@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Copy, LoaderCircle, RotateCcw, Send, Sparkles, Star, X } from 'lucide-react';
+import { ArrowUpRight, BriefcaseBusiness, Check, Coffee, Copy, LoaderCircle, PenLine, RotateCcw, Send, Sparkles, Star, X } from 'lucide-react';
 import { generateReviewResponse, type ReviewResponsePreferences } from '@/actions/generate-response';
 import { replyToGoogleReview } from '@/actions/google-reviews';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -14,11 +14,22 @@ export type ReviewDraft = {
   placeId: string;
 };
 
-const field = 'mt-1.5 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-950 placeholder:text-stone-500 focus-visible:border-violet-500 focus-visible:outline-2 focus-visible:outline-violet-500/30 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:placeholder:text-neutral-400';
+const field = 'neumo-inset mt-1.5 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-950 placeholder:text-stone-500 focus-visible:border-violet-500 focus-visible:outline-2 focus-visible:outline-violet-500/30 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:placeholder:text-neutral-400';
 const button = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 disabled:opacity-50';
-const primary = `${button} bg-violet-700 text-white hover:bg-violet-800 dark:bg-violet-600 dark:hover:bg-violet-500`;
-const secondary = `${button} border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800`;
+const primary = `neumo-control ${button} bg-violet-700 text-white hover:bg-violet-800 dark:bg-violet-600 dark:hover:bg-violet-500`;
+const secondary = `neumo-control ${button} border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800`;
 const hint = 'text-xs text-stone-600 dark:text-neutral-400';
+
+const toneOptions = [
+  { value: 'cercano', label: 'Cercano', description: 'Natural', icon: Coffee },
+  { value: 'profesional', label: 'Profesional', description: 'Cordial', icon: BriefcaseBusiness },
+  { value: 'formal', label: 'Formal', description: 'Respetuoso', icon: PenLine },
+] as const satisfies readonly {
+  value: NonNullable<ReviewResponsePreferences['tone']>;
+  label: string;
+  description: string;
+  icon: typeof Coffee;
+}[];
 
 export default function ReviewResponseAssistant({
   review, businessName, googleLink, businessId, onClose, restoreFocus,
@@ -137,8 +148,11 @@ export default function ReviewResponseAssistant({
         }}
       >
         <header className="flex items-start gap-3 border-b border-stone-200 px-5 py-4 sm:px-6 dark:border-neutral-800">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
-            <Sparkles size={20} aria-hidden="true" />
+          <span className="assistant-orb" data-active={generating || writing} aria-hidden="true">
+            <span className="assistant-orb__halo" />
+            <span className="assistant-orb__surface">
+              <Sparkles size={18} />
+            </span>
           </span>
           <div className="min-w-0 flex-1">
             <DialogTitle className="font-semibold sm:text-lg">Asistente de respuesta Revly</DialogTitle>
@@ -154,7 +168,7 @@ export default function ReviewResponseAssistant({
         <div className="min-h-0 overflow-y-auto overscroll-contain">
           <div className="grid gap-5 p-5 sm:p-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
             <div className="min-w-0 space-y-5">
-              <figure className="rounded-xl border border-stone-200 bg-stone-50 p-4 dark:border-neutral-800 dark:bg-neutral-900">
+              <figure className="neumo-raised rounded-xl border border-stone-200 bg-stone-50 p-4 dark:border-neutral-800 dark:bg-neutral-900">
                 <figcaption className="flex min-w-0 items-start justify-between gap-3">
                   <span className="break-words text-sm font-semibold [overflow-wrap:anywhere]">{authorName}</span>
                   <span className="flex shrink-0 items-center gap-1 text-sm font-medium">
@@ -168,14 +182,31 @@ export default function ReviewResponseAssistant({
               {!published && (
                 <fieldset disabled={busy} className="min-w-0 space-y-3">
                   <legend className="mb-2 text-sm font-semibold">Preferencias de respuesta</legend>
-                  <label className="block text-sm font-medium">
-                    Tono
-                    <select className={field} value={tone} onChange={(event) => setTone(event.target.value as typeof tone)}>
-                      <option value="cercano">Cercano y natural</option>
-                      <option value="profesional">Profesional y cordial</option>
-                      <option value="formal">Formal y respetuoso</option>
-                    </select>
-                  </label>
+                  <fieldset>
+                    <legend className="mb-1.5 text-sm font-medium">Tono</legend>
+                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                      {toneOptions.map(({ value, label, description, icon: Icon }) => (
+                        <label key={value} className="relative min-w-0">
+                          <input
+                            type="radio"
+                            name="review-response-tone"
+                            value={value}
+                            checked={tone === value}
+                            onChange={() => setTone(value)}
+                            className="peer sr-only"
+                          />
+                          <span className="neumo-choice flex h-full cursor-pointer flex-col gap-1.5 rounded-lg border border-stone-200 bg-white p-2 text-stone-800 transition-colors hover:border-violet-300 hover:bg-violet-50/50 peer-checked:border-violet-500 peer-checked:bg-violet-50 peer-checked:text-violet-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-violet-600 peer-disabled:cursor-default peer-disabled:opacity-60 sm:p-2.5 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-violet-500 dark:hover:bg-violet-500/10 dark:peer-checked:border-violet-400 dark:peer-checked:bg-violet-500/15 dark:peer-checked:text-violet-100">
+                            <span className="flex items-center justify-between gap-1">
+                              <Icon size={16} aria-hidden="true" />
+                              <Check size={14} aria-hidden="true" className={tone === value ? 'text-violet-700 dark:text-violet-300' : 'invisible'} />
+                            </span>
+                            <span className="text-xs font-semibold">{label}</span>
+                            <span className="text-xs text-stone-600 dark:text-neutral-300">{description}</span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
                   <label className="block text-sm font-medium">
                     Contexto <span className={hint}>(opcional)</span>
                     <textarea className={field} rows={2} maxLength={500} value={context} onChange={(event) => setContext(event.target.value)} placeholder="Ej. Ampliamos el horario esta semana." />
@@ -190,7 +221,7 @@ export default function ReviewResponseAssistant({
               )}
             </div>
 
-            <section ref={draftPanel} aria-labelledby="review-draft-heading" className="flex min-w-0 flex-col rounded-xl border border-stone-200 bg-stone-50 p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-5">
+            <section ref={draftPanel} aria-labelledby="review-draft-heading" className="neumo-inset flex min-w-0 flex-col rounded-xl border border-stone-200 bg-stone-50 p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-5">
               <h3 id="review-draft-heading" className="text-sm font-semibold">Borrador de respuesta</h3>
 
               {published ? (

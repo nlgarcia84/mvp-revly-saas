@@ -47,7 +47,7 @@ const BusinessSubnav = ({ businessId }: { businessId: string }) => {
               aria-current={active ? 'page' : undefined}
               className={`whitespace-nowrap text-xs sm:text-sm px-3 py-2 rounded-md border transition-colors ${
                 active
-                  ? 'border-[#2a2a2a] bg-[#151515] font-medium text-white shadow-[inset_2px_2px_5px_#000]'
+                  ? 'border-[#2a2a2a] bg-[#151515] font-medium text-white neumo-inset'
                   : 'border-transparent text-neutral-500 hover:bg-[#111] hover:text-white'
               }`}
             >
