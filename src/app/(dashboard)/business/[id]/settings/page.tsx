@@ -14,6 +14,7 @@ import {
   validateGoogleUrl,
   type UrlValidationResult,
 } from "@/actions/validate-url";
+import { useBusiness } from "@/components/business-context";
 import BackButton from "@/components/back-button";
 import Button from "@/components/ui/button";
 import { nCard } from "@/components/ui/card";
@@ -26,6 +27,7 @@ type Business = Awaited<ReturnType<typeof getBusinesses>>[number];
 const SettingsPage = ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = use(params);
   const router = useRouter();
+  const { reload } = useBusiness();
   const [business, setBusiness] = useState<Business | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -144,6 +146,7 @@ const SettingsPage = ({ params }: { params: Promise<{ id: string }> }) => {
         fd.append("file", logoFile);
         await uploadBusinessImage(id, fd);
       }
+      await reload();
       setLogoFile(null);
       setMsg("Guardado correctamente");
     } catch (err: any) {

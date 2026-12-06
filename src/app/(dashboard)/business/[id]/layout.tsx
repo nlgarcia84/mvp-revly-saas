@@ -12,7 +12,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { use } from 'react';
-import BusinessQR from '@/components/business-qr';
 import BusinessSubnav from '@/components/business-subnav';
 import { BusinessProvider, useBusiness } from '@/components/business-context';
 
@@ -57,7 +56,6 @@ const BusinessHeader = () => {
           >
             Ver página pública
           </Link>
-          <BusinessQR slug={business.slug} />
         </div>
       )}
     </header>
