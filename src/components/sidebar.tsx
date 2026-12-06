@@ -63,7 +63,7 @@ const Sidebar = ({
   const linkClass = (active: boolean) =>
     `flex items-center rounded-md border px-3 py-2 text-sm transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 ${
       active
-      ? 'border-violet-400/20 bg-violet-500/15 font-medium text-violet-100 shadow-[0_0_24px_rgba(139,92,246,0.08)]'
+      ? 'border-violet-400/20 bg-violet-500/15 font-medium text-violet-100 neumo-inset'
       : 'border-transparent bg-transparent text-neutral-500 hover:bg-white/[0.04] hover:text-white'
     }`;
 

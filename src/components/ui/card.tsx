@@ -1,40 +1,23 @@
-export const nCard =
-  'dashboard-card rounded-xl text-neutral-100 transition-[box-shadow,transform] duration-200';
+import type { ComponentProps } from 'react';
 
-type CardProps = {
-  children: React.ReactNode;
-  className?: string;
-  neumorphic?: boolean;
-};
+export const nCard = 'dashboard-card rounded-2xl';
 
-export const Card = ({ children, className = '', neumorphic }: CardProps) => (
-  <div
-    className={`${nCard} ${className}`}
-  >
-    {children}
-  </div>
-);
+export function Card({ className = '', ...props }: ComponentProps<'div'>) {
+  return <div data-slot="card" className={`${nCard} ${className}`} {...props} />;
+}
 
-export const CardHeader = ({ children, className = '' }: CardProps) => (
-  <div className={`px-5 sm:px-6 pt-5 sm:pt-6 pb-3 ${className}`}>
-    {children}
-  </div>
-);
+export function CardHeader({ className = '', ...props }: ComponentProps<'div'>) {
+  return <div data-slot="card-header" className={`px-4 pb-3 pt-4 sm:px-6 sm:pt-5 ${className}`} {...props} />;
+}
 
-export const CardTitle = ({ children, className = '' }: CardProps) => (
-  <h3 className={`text-sm font-medium uppercase tracking-wider text-neutral-400 ${className}`}>
-    {children}
-  </h3>
-);
+export function CardTitle({ className = '', ...props }: ComponentProps<'h2'>) {
+  return <h2 data-slot="card-title" className={`text-base font-semibold tracking-tight ${className}`} {...props} />;
+}
 
-export const CardDescription = ({ children, className = '' }: CardProps) => (
-  <p className={`text-xs text-neutral-400 mt-0.5 ${className}`}>
-    {children}
-  </p>
-);
+export function CardDescription({ className = '', ...props }: ComponentProps<'p'>) {
+  return <p data-slot="card-description" className={`mt-1 text-sm text-neutral-400 ${className}`} {...props} />;
+}
 
-export const CardContent = ({ children, className = '' }: CardProps) => (
-  <div className={`px-5 sm:px-6 pb-5 sm:pb-6 ${className}`}>
-    {children}
-  </div>
-);
+export function CardContent({ className = '', ...props }: ComponentProps<'div'>) {
+  return <div data-slot="card-content" className={`px-4 pb-4 sm:px-6 sm:pb-5 ${className}`} {...props} />;
+}

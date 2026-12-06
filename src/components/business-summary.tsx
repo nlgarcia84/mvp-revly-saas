@@ -1,307 +1,160 @@
 'use client';
 
-// ─── Resumen del negocio ─────────────────────────────
-// Pantalla de entrada de /business/[id]: los números que importan
-// de un vistazo, una checklist de puesta en marcha y accesos
-// directos a cada sección. Orienta en lugar de amontonar.
-//
-// Los contadores salen de getCustomerSummary (un groupBy + un count),
-// no de traerse la tabla de clientes entera.
-// ────────────────────────────────────────────────────
-
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import { getCustomerSummary } from '@/actions/customers';
 import { getBusinessGoogleReviews, getBusinessProfileStatus } from '@/actions/google-reviews';
-import { getFacebookConnectionStatus } from '@/actions/facebook';
-import { getInstagramConnectionStatus } from '@/actions/instagram';
-import { Card } from '@/components/ui/card';
-import { NeonDonut, NeonSpinner } from '@/components/ui/neon-chart';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { NeonDonut } from '@/components/ui/neon-chart';
 import { useBusiness } from '@/components/business-context';
 
-const Kpi = ({ value, label }: { value: number; label: string }) => (
-  <Card className="p-4 sm:p-5 text-center">
-    <p className="text-2xl font-bold tabular-nums">{value}</p>
-    <p className="text-[11px] text-neutral-400 mt-1">{label}</p>
-  </Card>
-);
-
-type ChecklistItem = {
-  label: string;
-  hint: string;
-  done: boolean;
-  href: string;
+type ReviewData = Awaited<ReturnType<typeof getBusinessGoogleReviews>>;
+type Summary = Awaited<ReturnType<typeof getCustomerSummary>>;
+type OverviewState = {
+  id: string;
+  summary: Summary | null;
+  googleConnected: boolean | null;
 };
 
-const ChecklistRow = ({ item }: { item: ChecklistItem }) => (
-  <Link
-    href={item.href}
-    className="flex items-start gap-3 rounded-lg px-4 py-3 transition-colors hover:bg-[#111]"
-  >
-    <span
-      className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] ${
-        item.done
-          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-          : 'bg-neutral-100 text-neutral-400 dark:bg-neutral-800'
-      }`}
-    >
-      {item.done ? '✓' : '·'}
-    </span>
-    <span className="min-w-0">
-      <span className="block text-sm font-medium">{item.label}</span>
-      <span className="block text-xs text-neutral-400 mt-0.5">{item.hint}</span>
-    </span>
-  </Link>
-);
+const metrics = [
+  { key: 'total', label: 'Clientes registrados' },
+  { key: 'invited', label: 'Invitaciones pendientes' },
+  { key: 'redeemedThisMonth', label: 'Canjes este mes' },
+] as const;
 
-const BusinessSummary = () => {
-  const { id, business } = useBusiness();
-  const [summary, setSummary] = useState({
-    total: 0,
-    pending: 0,
-    invited: 0,
-    completed: 0,
-    redeemedThisMonth: 0,
-  });
-  const [setup, setSetup] = useState({
-    google: false,
-    instagram: false,
-    facebook: false,
-    address: false,
-    hours: false,
-  });
-  const [reviewState, setReviewState] = useState<{
-    loading: boolean;
-    total: number;
-    sentiments: { label: string; value: number; color: string }[];
-  }>({
-    loading: true,
-    total: 0,
-    sentiments: [],
-  });
+const ratingGroups = [
+  { label: 'Positivas', color: '#34d399', matches: (rating: number) => rating >= 4 },
+  { label: 'Neutras', color: '#fbbf24', matches: (rating: number) => rating === 3 },
+  { label: 'Negativas', color: '#fb7185', matches: (rating: number) => rating > 0 && rating < 3 },
+];
+
+export default function BusinessSummary() {
+  const { id, business, loading, error } = useBusiness();
+  const [overview, setOverview] = useState<OverviewState | null>(null);
+  const [reviewSummary, setReviewSummary] = useState<{ id: string; data: ReviewData; error: boolean } | null>(null);
+  const businessLoaded = Boolean(business);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const [s, google, ig, fb, reviewData] = await Promise.all([
-        getCustomerSummary(id),
-        getBusinessProfileStatus(id).catch(() => null),
-        getInstagramConnectionStatus(id).catch(() => null),
-        getFacebookConnectionStatus(id).catch(() => null),
-        getBusinessGoogleReviews(id).catch(() => null),
-      ]);
-      if (cancelled) return;
-      setSummary(s);
-      const counts = { positive: 0, neutral: 0, negative: 0 };
-      for (const review of reviewData?.reviews ?? []) {
-        if (review.rating >= 4) counts.positive++;
-        else if (review.rating === 3) counts.neutral++;
-        else if (review.rating > 0) counts.negative++;
-      }
-      const total = counts.positive + counts.neutral + counts.negative;
-      setReviewState({
-        loading: false,
-        total,
-        sentiments: [
-          { label: 'Positivas', value: counts.positive, color: '#34d399' },
-          { label: 'Neutras', value: counts.neutral, color: '#fbbf24' },
-          { label: 'Negativas', value: counts.negative, color: '#fb7185' },
-        ],
-      });
-      setSetup({
-        google: google?.connected ?? false,
-        instagram: ig?.connected ?? false,
-        facebook: fb?.connected ?? false,
-        address: Boolean(business?.address),
-        hours: Boolean(business?.openingHours),
-      });
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [id, business?.address, business?.openingHours]);
+    if (!businessLoaded) return;
+    let active = true;
 
-  const checklist: ChecklistItem[] = [
-    {
-      label: 'Conecta Google Business Profile',
-      hint: 'Para ver todas tus reseñas, no solo las 5 últimas.',
-      done: setup.google,
-      href: `/business/${id}/redes`,
-    },
-    {
-      label: 'Conecta Instagram',
-      hint: 'Responde comentarios desde el dashboard con ayuda de IA.',
-      done: setup.instagram,
-      href: `/business/${id}/redes`,
-    },
-    {
-      label: 'Conecta tu Página de Facebook',
-      hint: 'Comentarios y publicaciones sin salir de Revly.',
-      done: setup.facebook,
-      href: `/business/${id}/redes`,
-    },
-    {
-      label: 'Añade la dirección de tu local',
-      hint: 'Para que tus clientes te encuentren en el mapa.',
-      done: setup.address,
-      href: `/business/${id}/local`,
-    },
-    {
-      label: 'Define los horarios de apertura',
-      hint: 'Se muestran en tu página pública de fidelización.',
-      done: setup.hours,
-      href: `/business/${id}/local`,
-    },
+    void Promise.all([
+      getCustomerSummary(id).catch(() => null),
+      getBusinessProfileStatus(id).catch(() => null),
+    ]).then(([summary, google]) => {
+      if (active) setOverview({ id, summary, googleConnected: google?.connected ?? null });
+    });
+
+    void getBusinessGoogleReviews(id).then(
+      (data) => { if (active) setReviewSummary({ id, data, error: false }); },
+      () => { if (active) setReviewSummary({ id, data: null, error: true }); },
+    );
+
+    return () => { active = false; };
+  }, [businessLoaded, id]);
+
+  const current = overview?.id === id ? overview : null;
+  const reviews = reviewSummary?.id === id ? reviewSummary : null;
+  const ratings = ratingGroups.map(({ label, color, matches }) => ({
+    label, color, count: reviews?.data?.reviews.filter(({ rating }) => matches(rating)).length ?? 0,
+  }));
+  const totalRatings = ratings.reduce((total, { count }) => total + count, 0);
+  const setup = [
+    ...(current?.googleConnected === false ? [
+      { label: 'Conectar Google Business Profile', href: `/business/${id}/redes` },
+    ] : []),
+    ...(business && (!business.address || !business.openingHours) ? [
+      { label: 'Completar los datos del local', href: `/business/${id}/local` },
+    ] : []),
   ];
 
-  const pendingCount = checklist.filter((c) => !c.done).length;
+  if (error) return <p role="alert" className="text-sm text-red-400">{error}</p>;
 
   return (
-    <div className="flex flex-col gap-6 stagger">
-      {/* KPIs */}
-      <section aria-label="Métricas del negocio">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <Kpi value={summary.total} label="Clientes" />
-          <Kpi value={summary.invited} label="Invitados" />
-          <Kpi value={summary.completed} label="Reseñas completadas" />
-          <Kpi value={summary.redeemedThisMonth} label="Descuentos canjeados (mes)" />
-        </div>
-      </section>
-
-      <section
-        aria-label="Sentimiento de las reseñas"
-        className="dashboard-card overflow-hidden rounded-xl"
-      >
-        <div className="border-b border-[#1b1b1b] px-4 pb-3 pt-4 sm:px-5 sm:pt-5">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-semibold">Sentimiento de tus reseñas</h2>
-              <p className="mt-0.5 text-xs text-neutral-400">
-                Distribución de las reseñas de Google de este negocio.
-              </p>
-            </div>
-            {reviewState.total > 0 && (
-              <span className="rounded-full bg-neutral-800 px-2.5 py-1 text-[11px] text-neutral-400">
-                {reviewState.total} total
-              </span>
-            )}
-          </div>
-        </div>
-        {reviewState.loading ? (
-          <div className="flex items-center gap-4 px-4 py-7 sm:px-5">
-            <NeonSpinner size={96} color="#a78bfa" />
-            <div className="space-y-2">
-              <p className="text-sm font-medium animate-pulse">Trayendo reseñas de Google...</p>
-              <p className="text-xs text-neutral-500">
-                Estamos preparando el resumen de sentimiento.
-              </p>
-            </div>
-          </div>
-        ) : reviewState.total === 0 ? (
-          <p className="px-4 py-6 text-sm text-neutral-500 sm:px-5">
-            Todavía no hay reseñas de Google para analizar.
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3 sm:p-5">
-            {reviewState.sentiments.map((sentiment) => {
-              const percentage = Math.round((sentiment.value / reviewState.total) * 100);
-              return (
-                <div
-                  key={sentiment.label}
-                  className="relative overflow-hidden rounded-xl border border-[#242424] bg-[#111] p-3 transition-transform duration-300 hover:-translate-y-0.5"
-                >
-                  <div
-                    className="absolute -right-8 -top-8 h-20 w-20 rounded-full opacity-10 blur-2xl"
-                    style={{ backgroundColor: sentiment.color }}
-                  />
-                  <div className="flex items-center gap-3">
-                    <div className="relative shrink-0 animate-[fadeSlideIn_0.7s_ease-out]">
-                      <NeonDonut
-                        value={percentage / 100}
-                        color={sentiment.color}
-                        size={80}
-                        thickness={9}
-                      >
-                        <span className="text-sm font-bold tabular-nums">
-                          {percentage}%
-                        </span>
-                      </NeonDonut>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium">{sentiment.label}</p>
-                      <p className="mt-1 text-xs text-neutral-500">
-                        {sentiment.value} reseña{sentiment.value !== 1 ? 's' : ''}
-                      </p>
-                    </div>
-                  </div>
+    <div className="stagger grid items-start gap-5">
+      <Card aria-labelledby="loyalty-summary-heading">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle id="loyalty-summary-heading">Fidelización</CardTitle>
+          <Link href={`/business/${id}/clientes`} className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-sm text-neutral-300 hover:bg-white/5 hover:text-white">
+            Ver clientes <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {current && !current.summary ? (
+            <p role="status" className="text-sm text-neutral-300">No se pudieron cargar las métricas.</p>
+          ) : (
+            <dl aria-busy={loading || !current} className="neumo-inset grid grid-cols-1 divide-y divide-white/8 rounded-xl border border-white/10 bg-(--dash-well) sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              {metrics.map(({ key, label }) => (
+                <div key={key} className="flex flex-col gap-1.5 px-4 py-3.5 sm:px-5 sm:py-4">
+                  <dt className="text-sm text-neutral-300">{label}</dt>
+                  <dd className="text-2xl font-semibold tabular-nums tracking-tight">
+                    {current?.summary?.[key] ?? '—'}
+                  </dd>
                 </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
+              ))}
+            </dl>
+          )}
+        </CardContent>
+      </Card>
 
-      {/* Checklist de puesta en marcha */}
-      <section
-        aria-label="Puesta en marcha"
-        className="dashboard-card overflow-hidden rounded-xl"
-      >
-        <div className="border-b border-[#1b1b1b] px-4 pb-3 pt-4 sm:px-5 sm:pt-5">
-          <h2 className="text-sm font-semibold">Pon en marcha tu negocio</h2>
-          <p className="text-xs text-neutral-400 mt-0.5">
-            {pendingCount === 0
-              ? 'Todo listo. Ya puedes empezar a fidelizar.'
-              : `${pendingCount} paso${pendingCount !== 1 ? 's' : ''} pendiente${pendingCount !== 1 ? 's' : ''} para sacarle partido a Revly.`}
-          </p>
-        </div>
-        <div className="py-2">
-          {checklist.map((item) => (
-            <ChecklistRow key={item.label} item={item} />
-          ))}
-        </div>
-      </section>
-
-      {/* Accesos directos */}
-      <section aria-label="Accesos directos">
-        <h2 className="text-sm font-semibold mb-3">Secciones</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {[
-            {
-              href: `/business/${id}/clientes`,
-              title: 'Clientes',
-              desc: 'Escanea el QR, canjea descuentos y gestiona tu base.',
-            },
-            {
-              href: `/business/${id}/reputacion`,
-              title: 'Reputación',
-              desc: 'Reseñas de Google y propuestas de mejora con IA.',
-            },
-            {
-              href: `/business/${id}/redes`,
-              title: 'Redes sociales',
-              desc: 'Bandeja de comentarios de Instagram y Facebook.',
-            },
-            {
-              href: `/business/${id}/local`,
-              title: 'Mi local',
-              desc: 'Dirección, mapa, fotos y horarios de apertura.',
-            },
-          ].map((s) => (
-            <Link
-              key={s.href}
-              href={s.href}
-              className="dashboard-card rounded-xl p-4 transition-transform hover:-translate-y-0.5 sm:p-5"
-            >
-              <h3 className="text-sm font-semibold">{s.title}</h3>
-              <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
-                {s.desc}
+      <Card aria-labelledby="review-summary-heading">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle id="review-summary-heading">Reseñas por valoración</CardTitle>
+          <Link href={`/business/${id}/reputacion`} className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-sm text-neutral-300 hover:bg-white/5 hover:text-white">
+            Ver reseñas <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {totalRatings > 0 ? (
+            <>
+              <dl className="neumo-inset grid grid-cols-3 divide-x divide-white/8 rounded-xl border border-white/10 bg-(--dash-well) px-0.5 py-2 sm:p-3">
+                {ratings.map(({ label, color, count }) => {
+                  const share = count / totalRatings;
+                  return (
+                    <div key={label} className="flex min-w-0 flex-col items-center gap-2 px-0.5 py-2 text-center sm:px-3">
+                      <dt className="text-xs font-medium text-neutral-200 sm:text-sm">{label}</dt>
+                      <dd className="flex flex-col items-center gap-2">
+                        <NeonDonut value={share} color={color} size={66} thickness={7}>
+                          <span className="text-sm font-semibold tabular-nums">{Math.round(share * 100)}%</span>
+                        </NeonDonut>
+                        <span className="text-xs text-neutral-400">{count} {count === 1 ? 'reseña' : 'reseñas'}</span>
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+              <p className="mt-3 text-xs text-neutral-400">
+                {totalRatings} {totalRatings === 1 ? 'reseña analizada' : 'reseñas analizadas'}
+                {reviews?.data?.source === 'google-places' && ' · últimas disponibles en Google'}
               </p>
-            </Link>
-          ))}
-        </div>
-      </section>
+            </>
+          ) : (
+            <p role="status" className="text-sm text-neutral-300">
+              {!reviews ? 'Cargando reseñas…' : reviews.error ? 'No se pudieron cargar las reseñas.' : 'Todavía no hay reseñas de Google.'}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      {setup.length > 0 && (
+        <Card aria-labelledby="business-setup-heading">
+          <CardHeader>
+            <CardTitle id="business-setup-heading">Configuración pendiente</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-white/8">
+              {setup.map(({ label, href }) => (
+                <li key={href}>
+                  <Link href={href} className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 text-sm text-neutral-200 hover:bg-white/5">
+                    {label} <ArrowUpRight size={16} className="shrink-0 text-neutral-400" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
-};
-
-export default BusinessSummary;
+}

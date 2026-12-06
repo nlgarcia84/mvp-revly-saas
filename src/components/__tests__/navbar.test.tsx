@@ -92,4 +92,9 @@ describe('Navbar', () => {
     expect(clearSpy).toHaveBeenCalled();
     clearSpy.mockRestore();
   });
+  it('shows the signed-in indicator and exposes the mobile menu state', () => {
+    render(<Navbar mobileOpen onMenuToggle={jest.fn()} />);
+    expect(screen.getByText('Conectado')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cerrar menú' })).toHaveAttribute('aria-expanded', 'true');
+  });
 });

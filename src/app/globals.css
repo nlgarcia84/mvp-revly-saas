@@ -14,24 +14,35 @@ body {
   overflow-x: hidden;
 }
 
-/* Dashboard controls share the same raised/inset language as its cards.
-   Keeping this scoped avoids changing the public landing and auth surfaces. */
-.dashboard-surface input:not([type='file']),
-.dashboard-surface textarea,
-.dashboard-surface select {
-  background-color: #ffffff;
-  box-shadow:
-    inset 2px 2px 5px rgba(163, 163, 163, 0.16),
-    inset -2px -2px 5px rgba(255, 255, 255, 0.9);
+:root {
+  --neumo-raised: 6px 6px 16px rgb(87 83 78 / 0.15), -5px -5px 13px rgb(255 255 255 / 0.92);
+  --neumo-inset: inset 2px 2px 5px rgb(87 83 78 / 0.13), inset -2px -2px 5px rgb(255 255 255 / 0.95);
+  --neumo-card: linear-gradient(145deg, #fcfbfa, #f3f1ef);
+  --neumo-card-border: #dedad6;
+  --neumo-card-text: #292524;
 }
 
-.dark .dashboard-surface input:not([type='file']),
-.dark .dashboard-surface textarea,
-.dark .dashboard-surface select {
-  background-color: #151922;
-  box-shadow:
-    inset 2px 2px 5px rgba(0, 0, 0, 0.22),
-    inset -1px -1px 4px rgba(55, 65, 81, 0.12);
+.dark,
+.dark-surface {
+  --neumo-raised: 7px 7px 18px rgb(0 0 0 / 0.65), -4px -4px 11px rgb(255 255 255 / 0.045);
+  --neumo-inset: inset 2px 2px 6px rgb(0 0 0 / 0.58), inset -2px -2px 5px rgb(255 255 255 / 0.065);
+  --neumo-card: linear-gradient(145deg, #19191f, #121217);
+  --neumo-card-border: rgb(255 255 255 / 0.13);
+  --neumo-card-text: #f5f5f5;
+}
+
+.neumo-raised,
+.neumo-control,
+.neumo-choice {
+  box-shadow: var(--neumo-raised);
+}
+
+.neumo-inset,
+.dashboard-inset,
+.neumo-control:active:not(:disabled),
+.peer:checked + .neumo-choice,
+.neumo-form :where(input:not([type='file'], [type='checkbox'], [type='radio'], [type='hidden']), textarea, select) {
+  box-shadow: var(--neumo-inset);
 }
 
 :focus-visible {
@@ -60,44 +71,44 @@ html.dark body {
   background-image: none;
 }
 
-/* Dashboard design tokens. Keep the product dark by default: surfaces are
-   layered rather than tinted blue, so hierarchy comes from contrast and
-   spacing instead of decoration. */
 .dashboard-surface {
   --dash-bg: #08080a;
   --dash-panel: #111116;
-  --dash-panel-raised: #17171d;
-  --dash-border: rgba(255, 255, 255, 0.1);
-  --dash-muted: #8b8b91;
+  --dash-well: #0c0c11;
+  --dash-border: rgb(255 255 255 / 0.13);
+  --neumo-raised: 6px 6px 18px rgb(0 0 0 / 0.5), -3px -3px 12px rgb(155 118 255 / 0.06);
+  --neumo-inset: inset 2px 2px 6px rgb(0 0 0 / 0.58), inset -2px -2px 5px rgb(167 139 250 / 0.07);
+  --neumo-card: linear-gradient(145deg, #15141e, #0e0e13);
+  --neumo-card-border: rgb(255 255 255 / 0.12);
   background-color: var(--dash-bg);
-  color: #f5f5f5;
   background-image:
-    radial-gradient(circle at 85% 0%, rgba(124, 58, 237, 0.08), transparent 28rem),
-    radial-gradient(circle at 10% 50%, rgba(34, 211, 238, 0.035), transparent 24rem);
+    radial-gradient(ellipse at 86% 0%, rgb(124 58 237 / 0.12), transparent 32rem),
+    radial-gradient(ellipse at 0% 50%, rgb(34 211 238 / 0.035), transparent 25rem);
+  color: #f5f5f5;
 }
 
-.dashboard-surface input:not([type='file']),
-.dashboard-surface textarea,
-.dashboard-surface select {
+.dashboard-surface :where(input:not([type='file'], [type='checkbox'], [type='radio'], [type='hidden']), textarea, select) {
   border-color: var(--dash-border);
   color: #f5f5f5;
   background-color: var(--dash-panel);
-  box-shadow: inset 3px 3px 7px #050505, inset -2px -2px 5px #20202a;
+  box-shadow: var(--neumo-inset);
 }
 
-.dashboard-surface input:not([type='file']):focus,
-.dashboard-surface textarea:focus,
-.dashboard-surface select:focus {
-  border-color: rgba(167, 139, 250, 0.7);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
+.dashboard-surface :where(input:not([type='file'], [type='checkbox'], [type='radio'], [type='hidden']), textarea, select):focus {
+  border-color: rgb(167 139 250 / 0.76);
+  box-shadow: var(--neumo-inset), 0 0 0 3px rgb(139 92 246 / 0.2);
 }
 
-/* Shared dashboard surfaces. Keeping these tokens here prevents each panel
-   from inventing a subtly different dark grey or shadow. */
+.dashboard-surface :where(a, button, summary, input, textarea, select):focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 3px;
+}
+
 .dashboard-card {
-  background: linear-gradient(145deg, #15151b, #0e0e12);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+  background: var(--neumo-card);
+  color: var(--neumo-card-text);
+  border: 1px solid var(--neumo-card-border);
+  box-shadow: var(--neumo-raised);
 }
 
 /* Legacy utility names remain on shared components for compatibility with
@@ -137,17 +148,7 @@ html.dark body {
 }
 
 .dashboard-raised {
-  box-shadow: 4px 4px 10px #000, -3px -3px 8px #151515;
-}
-
-.dashboard-inset {
-  box-shadow: inset 3px 3px 7px #000, inset -2px -2px 5px #171717;
-}
-
-.dashboard-surface input:not([type='file']),
-.dashboard-surface textarea,
-.dashboard-surface select {
-  border-color: #202020;
+  box-shadow: var(--neumo-raised);
 }
 
 ::selection {
@@ -445,6 +446,84 @@ html:not(.dark) .skeleton-shimmer {
   transform-origin: center;
 }
 
+@keyframes dialog-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dialog-enter {
+  from { opacity: 0; transform: translateY(0.5rem) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.assistant-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: 50%;
+  color: #5b21b6;
+}
+
+.assistant-orb__halo {
+  position: absolute;
+  inset: -0.15rem;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from 25deg, #7c3aed, #38bdf8, #a78bfa, #ec4899, #7c3aed);
+  filter: blur(0.35rem);
+  opacity: 0.6;
+}
+
+.assistant-orb__surface {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 25%, #f5f3ff, #ddd6fe 62%, #c4b5fd);
+  box-shadow: inset 0 0 0 1px rgb(124 58 237 / 0.25), 0 0 0 1px rgb(255 255 255 / 0.97);
+}
+
+.dark .assistant-orb {
+  color: #f5f3ff;
+}
+
+.dark .assistant-orb__surface {
+  background: radial-gradient(circle at 34% 25%, #7c3aed, #4c1d95 68%, #312e81);
+  box-shadow: inset 0 0 0 1px rgb(221 214 254 / 0.45), 0 0 0 1px rgb(167 139 250 / 0.45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .assistant-orb__halo {
+    animation: assistant-orb-breathe 4s ease-in-out infinite;
+  }
+
+  .assistant-orb[data-active='true'] .assistant-orb__halo {
+    animation: assistant-orb-orbit 1.8s linear infinite;
+    opacity: 0.9;
+  }
+}
+
+@keyframes assistant-orb-breathe {
+  0%, 100% { transform: scale(0.86); opacity: 0.45; }
+  50% { transform: scale(1.05); opacity: 0.72; }
+}
+
+@keyframes assistant-orb-orbit {
+  from { transform: rotate(0deg) scale(1.03); }
+  to { transform: rotate(360deg) scale(1.03); }
+}
+
+.landing-button {
+  box-shadow: none;
+  user-select: none;
+  transition-property: background-color, border-color, color, transform, box-shadow;
+}
+
 /* Landing content appears as it enters the viewport. The class is only set
    after hydration, so a failed/disabled script never hides page content. */
 .landing-motion-ready [data-reveal] {
@@ -502,6 +581,10 @@ html:not(.dark) .skeleton-shimmer {
   .landing-interactive-card:hover::before {
     opacity: 1;
   }
+
+  .landing-button:hover {
+    transform: translateY(-1px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -510,4 +593,50 @@ html:not(.dark) .skeleton-shimmer {
     translate: none;
     transition: none;
   }
+}
+
+.landing :where(a, button),
+.landing-menu :where(a, button) {
+  -webkit-tap-highlight-color: rgb(167 139 250 / 0.18);
+}
+
+.landing :where(a, button):focus-visible,
+.landing-menu :where(a, button):focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 3px;
+}
+
+.landing ::selection,
+.landing-menu ::selection {
+  color: #fff;
+  background: #5b21b6;
+}
+
+.landing-menu-overlay {
+  z-index: 80;
+}
+
+[data-slot='dialog-content'].landing-menu {
+  z-index: 81;
+  border-color: rgb(255 255 255 / 0.15);
+  background: #111116;
+  color: #fff;
+}
+
+@media (min-width: 40rem) {
+  [data-slot='dialog-content'].landing-menu {
+    max-width: 28rem;
+  }
+}
+
+.landing-navbar {
+  background-color: rgb(8 8 10 / 0.96);
+  backdrop-filter: blur(18px);
+  transition: background-color 240ms ease, border-color 240ms ease, backdrop-filter 240ms ease;
+}
+
+.landing-navbar[data-scrolled='true'] {
+  background-color: transparent;
+  border-color: rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(20px) brightness(0.65);
 }
