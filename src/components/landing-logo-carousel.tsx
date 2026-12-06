@@ -1,10 +1,10 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-type Logo = { name: string; src: string | StaticImageData };
+type Logo = { name: string; src: string; height: number };
 
 const controlClass = "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-violet-200 hover:bg-violet-300/10 disabled:opacity-30";
 
@@ -67,8 +67,8 @@ export default function LandingLogoCarousel({ logos }: { logos: Logo[] }) {
                   src={logo.src}
                   alt={logo.name}
                   width={136}
-                  height={45}
-                  className="h-10 w-full object-contain brightness-0 invert"
+                  height={logo.height}
+                  className="h-auto max-h-10 w-auto max-w-full object-contain brightness-0 invert"
                 />
               </li>
             ))}
