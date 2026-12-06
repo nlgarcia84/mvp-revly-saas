@@ -166,7 +166,9 @@ it('never reveals private information for known identifiers without a cookie', a
 });
 it('denies expired, manipulated and wrong-business profile capabilities', async () => {
   await verified(); const original = mockCookies.get(publicCookieName('a'))!;
-  mockCookies.set(publicCookieName('a'),'X'+original.slice(1)); expect(await requirePublicCustomerAccess('a')).toBeNull();
+  const modified = (original.startsWith('X') ? 'Y' : 'X') + original.slice(1);
+  mockCookies.set(publicCookieName('a'), modified);
+  expect(await requirePublicCustomerAccess('a')).toBeNull();
   mockCookies.set(publicCookieName('b'),original); expect(await requirePublicCustomerAccess('b')).toBeNull();
   mockCookies.set(publicCookieName('a'),original); jest.advanceTimersByTime(24*60*60_000); expect(await requirePublicCustomerAccess('a')).toBeNull();
 });
