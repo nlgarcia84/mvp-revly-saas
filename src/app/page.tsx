@@ -137,7 +137,12 @@ const HomePage = () => {
           </div>
         </div>
 
-        <LandingLogoCarousel />
+        <LandingLogoCarousel
+          logos={[
+            { name: "Salsabil", src: "/client-logos/salsabil.png" },
+            { name: "Adara Fisioterapia", src: "/client-logos/adara-fisioterapia.png" },
+          ]}
+        />
 
         <section id="producto" className="scroll-mt-24 mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
           <div data-reveal className="max-w-2xl">
