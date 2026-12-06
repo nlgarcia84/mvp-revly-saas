@@ -141,6 +141,7 @@ const HomePage = () => {
           logos={[
             { name: "Salsabil", src: "/client-logos/salsabil.png" },
             { name: "Adara Fisioterapia", src: "/client-logos/adara-fisioterapia.png" },
+            { name: "Halal Fried Chicken", src: "/client-logos/halal-fried-chicken.png" },
           ]}
         />
 
