@@ -319,7 +319,7 @@ const BusinessPage = () => {
                   <span className="sm:hidden">Config</span>
                   <span className="hidden sm:inline">Configurar</span>
                 </Link>
-                <BusinessQR slug={b.slug ?? ''} />
+                {b.slug && <BusinessQR slug={b.slug} />}
               </div>
             </div>
           ))}

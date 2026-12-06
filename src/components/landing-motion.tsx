@@ -5,7 +5,7 @@ import { useEffect } from "react";
 /** Adds scroll reveals and a restrained pointer glow to marked landing elements. */
 export default function LandingMotion() {
   useEffect(() => {
-    const root = document.querySelector(".landing");
+    const root = document.querySelector("[data-landing-motion]");
     if (!root) return;
 
     const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-reveal]"));
@@ -45,6 +45,7 @@ export default function LandingMotion() {
           cards.forEach((card) => card.removeEventListener("pointermove", handlePointerMove));
         }
         root.classList.remove("landing-motion-ready");
+        targets.forEach((target) => target.classList.remove("is-visible"));
       };
     }
   }, []);

@@ -1,7 +1,7 @@
 import LandingHeader from "@/components/landing-header";
 import Button from "@/components/ui/button";
-import AnimatedNumber from "@/components/animated-number";
 import LandingMotion from "@/components/landing-motion";
+import AnimatedNumber from "@/components/animated-number";
 import {
   ArrowRight,
   BarChart3,
@@ -35,13 +35,13 @@ const LandingChat = dynamic(
 const HomePage = () => {
   return (
     <div className="landing min-h-screen flex flex-col">
-      <LandingMotion />
       <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-violet-50 focus:px-4 focus:py-3 focus:text-stone-950">
         Saltar al contenido
       </a>
       <LandingHeader />
 
-      <main id="contenido" tabIndex={-1} className="dark-surface scroll-mt-24 overflow-hidden bg-[#08080a] text-white">
+      <main data-landing-motion id="contenido" tabIndex={-1} className="dark-surface scroll-mt-24 overflow-hidden bg-[#08080a] text-white">
+        <LandingMotion />
         <section className="relative px-5 pb-20 pt-32 sm:px-8 sm:pb-28 sm:pt-40">
           <div className="pointer-events-none absolute left-1/2 top-0 h-[620px] w-[900px] -translate-x-1/2 animate-float-slow rounded-full bg-violet-600/15 blur-[130px]" />
           <div className="pointer-events-none absolute right-[-180px] top-40 h-96 w-96 animate-float-slow-reverse rounded-full bg-cyan-500/10 blur-[110px]" />
