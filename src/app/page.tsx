@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import LandingGoogleReviews from "@/components/landing-google-reviews";
 import LandingHeader from "@/components/landing-header";
 import Button from "@/components/ui/button";
 import LandingLights from "@/components/landing-lights";
@@ -183,6 +185,8 @@ const HomePage = () => {
             </div>
           </div>
         </section>
+
+        <Suspense fallback={null}><LandingGoogleReviews /></Suspense>
 
         <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
           <div data-reveal data-landing-card className="landing-interactive-card relative overflow-hidden rounded-3xl border border-violet-400/20 bg-gradient-to-br from-violet-600/25 via-[#16131f] to-cyan-500/10 px-6 py-14 text-center sm:px-12">

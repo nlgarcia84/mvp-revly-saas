@@ -683,3 +683,59 @@ html:not(.dark) .skeleton-shimmer {
     animation-name: none;
   }
 }
+
+.landing-logo-window {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.landing-logo-track {
+  display: flex;
+  width: max-content;
+  animation: landing-logo-scroll 24s linear infinite;
+}
+
+.landing-logo-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.landing-logo-group > li {
+  width: clamp(9rem, 26vw, 14rem);
+}
+
+.landing-logo-window[data-paused="true"] .landing-logo-track {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .landing-logo-window:hover .landing-logo-track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes landing-logo-scroll {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-logo-window {
+    mask-image: none;
+  }
+
+  .landing-logo-track {
+    display: block;
+    width: auto;
+    animation: none;
+  }
+
+  .landing-logo-group {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .landing-logo-group[aria-hidden="true"] {
+    display: none;
+  }
+}
