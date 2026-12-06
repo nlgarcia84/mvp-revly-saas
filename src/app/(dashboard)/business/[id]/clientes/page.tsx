@@ -7,6 +7,7 @@
 // ────────────────────────────────────────────────────
 
 import { useState } from 'react';
+import BusinessQR from '@/components/business-qr';
 import CustomerDetail from '@/components/customer-detail';
 import { AddCustomerModal, ImportCsvModal } from '@/components/customer-modals';
 import CustomersTable from '@/components/customers-table';
@@ -22,11 +23,14 @@ const ClientesPage = () => {
 
   return (
     <div className="flex flex-col gap-6 stagger">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-semibold">Clientes</h1>
-        <p className="text-xs sm:text-sm text-neutral-500 mt-1">
-          Fidelización, puntos y base de clientes.
-        </p>
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-semibold">Clientes</h1>
+          <p className="text-xs sm:text-sm text-neutral-500 mt-1">
+            Fidelización, puntos y base de clientes.
+          </p>
+        </div>
+        {business?.slug && <BusinessQR slug={business.slug} />}
       </div>
 
       <LoyaltyActions businessId={id} />

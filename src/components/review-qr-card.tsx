@@ -7,7 +7,8 @@ import QRCode from 'qrcode';
 
 import { getReviewUrl } from '@/lib/google-review-url';
 
-const actionClass = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-stone-200 px-3 text-sm font-medium hover:bg-stone-50 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800';
+const actionClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500';
+const secondaryActionClass = actionClass + ' border border-stone-300 hover:bg-stone-100 dark:border-neutral-700 dark:hover:bg-neutral-800';
 
 export default function ReviewQrCard({
   businessName,
@@ -90,30 +91,35 @@ export default function ReviewQrCard({
 
   return (
     <section aria-labelledby="review-qr-title" className="rounded-xl border border-stone-200 p-5 dark:border-neutral-800">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 id="review-qr-title" className="font-semibold">Conseguir reseñas</h2>
+          <h2 id="review-qr-title" className="font-semibold">Conseguir reseñas en Google</h2>
           {reviewUrl ? (
             <>
               <p className="mt-1 text-sm text-stone-600 dark:text-neutral-400">
-                Comparte el enlace o coloca el cartel en el local para que tus clientes puedan dejar una reseña en Google.
+                Comparte el enlace con tus clientes o coloca el cartel en el local. El QR abre el formulario de reseñas de Google.
               </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <a className={actionClass} href={reviewUrl} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink size={16} aria-hidden="true" /> Abrir en Google
-                </a>
-                <button className={actionClass} type="button" onClick={copyLink}>
-                  <Link2 size={16} aria-hidden="true" /> Copiar enlace
-                </button>
-                <button className={actionClass} type="button" onClick={downloadPoster} disabled={!qrImage}>
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                <button
+                  className={actionClass + ' bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-700'}
+                  type="button"
+                  onClick={downloadPoster}
+                  disabled={!qrImage}
+                >
                   <Download size={16} aria-hidden="true" /> Descargar cartel
+                </button>
+                <a className={secondaryActionClass} href={reviewUrl} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink size={16} aria-hidden="true" /> Abrir formulario
+                </a>
+                <button className={secondaryActionClass} type="button" onClick={copyLink}>
+                  <Link2 size={16} aria-hidden="true" /> Copiar enlace
                 </button>
               </div>
             </>
           ) : (
             <div className="mt-1 space-y-3 text-sm text-stone-600 dark:text-neutral-400">
               <p>En tu Perfil de Empresa de Google, abre «Leer reseñas» y «Conseguir más reseñas». Guarda ese enlace en los ajustes del negocio para activar el QR.</p>
-              <Link href={settingsHref} className={actionClass}>Abrir ajustes</Link>
+              <Link href={settingsHref} className={secondaryActionClass}>Abrir ajustes</Link>
             </div>
           )}
           <p role="status" className="mt-2 text-sm text-stone-600 empty:hidden dark:text-neutral-400">{status}</p>
@@ -121,7 +127,7 @@ export default function ReviewQrCard({
         {qrImage && (
           // The QR is generated locally as a data URL.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={qrImage} alt="Código QR para dejar una reseña en Google" width={144} height={144} className="shrink-0 rounded-lg bg-white" />
+          <img src={qrImage} alt="Código QR para dejar una reseña en Google" width={144} height={144} className="mx-auto shrink-0 rounded-lg bg-white md:mx-0" />
         )}
       </div>
     </section>
