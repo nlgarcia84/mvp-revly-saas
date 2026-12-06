@@ -444,3 +444,70 @@ html:not(.dark) .skeleton-shimmer {
   animation: neon-dot-pulse 3.2s ease-in-out infinite;
   transform-origin: center;
 }
+
+/* Landing content appears as it enters the viewport. The class is only set
+   after hydration, so a failed/disabled script never hides page content. */
+.landing-motion-ready [data-reveal] {
+  opacity: 0;
+  translate: 0 20px;
+  transition:
+    opacity 650ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 650ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: 0ms;
+}
+
+.landing-motion-ready [data-reveal][data-reveal-delay="1"] { transition-delay: 90ms; }
+.landing-motion-ready [data-reveal][data-reveal-delay="2"] { transition-delay: 160ms; }
+.landing-motion-ready [data-reveal][data-reveal-delay="3"] { transition-delay: 230ms; }
+.landing-motion-ready [data-reveal][data-reveal-delay="4"] { transition-delay: 300ms; }
+
+.landing-motion-ready [data-reveal].is-visible,
+.landing-motion-ready [data-reveal]:focus-within {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.landing-interactive-card {
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.landing-interactive-card::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--pointer-x, 50%) var(--pointer-y, 50%),
+    rgb(167 139 250 / 0.14),
+    transparent 70%
+  );
+  content: "";
+  opacity: 0;
+  transition: opacity 260ms ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .landing-interactive-card:hover {
+    transform: translate3d(0, -4px, 0) scale(1.005);
+    border-color: rgb(167 139 250 / 0.38);
+    box-shadow: 0 18px 48px rgb(0 0 0 / 0.22);
+  }
+
+  .landing-interactive-card:hover::before {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-motion-ready [data-reveal] {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}

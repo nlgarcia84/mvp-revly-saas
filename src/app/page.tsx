@@ -1,5 +1,6 @@
 import MobileMenu from "@/components/mobile-menu";
 import Button from "@/components/ui/button";
+import LandingMotion from "@/components/landing-motion";
 import AnimatedNumber from "@/components/animated-number";
 import {
   ArrowRight,
@@ -70,23 +71,24 @@ const HomePage = () => {
         </div>
       </header>
 
-      <main className="dark-surface overflow-hidden bg-[#08080a] text-white">
+      <main data-landing-motion className="dark-surface overflow-hidden bg-[#08080a] text-white">
+        <LandingMotion />
         <section className="relative px-5 pb-20 pt-32 sm:px-8 sm:pb-28 sm:pt-40">
           <div className="pointer-events-none absolute left-1/2 top-0 h-[620px] w-[900px] -translate-x-1/2 animate-float-slow rounded-full bg-violet-600/15 blur-[130px]" />
           <div className="pointer-events-none absolute right-[-180px] top-40 h-96 w-96 animate-float-slow-reverse rounded-full bg-cyan-500/10 blur-[110px]" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1fr_0.9fr] lg:gap-20">
             <div className="max-w-3xl">
-              <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-violet-200">
+              <div data-reveal className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-violet-200">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]" />
                 La plataforma de crecimiento para negocios locales
               </div>
-              <h1 className="max-w-3xl text-5xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-6xl lg:text-8xl">
+              <h1 data-reveal data-reveal-delay="1" className="max-w-3xl text-5xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-6xl lg:text-8xl">
                 Convierte cada cliente en una historia que contar.
               </h1>
-              <p className="mt-7 max-w-xl text-base leading-7 text-neutral-400 sm:text-lg">
+              <p data-reveal data-reveal-delay="2" className="mt-7 max-w-xl text-base leading-7 text-neutral-400 sm:text-lg">
                 Revly reúne reseñas, fidelización y respuestas con IA en un solo lugar para que tu negocio crezca con la confianza de tus clientes.
               </p>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <div data-reveal data-reveal-delay="3" className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Button as="link" variant="secondary" href="/sign-up" className="border-white bg-white px-6 py-3 !text-black shadow-none hover:bg-violet-100">
                   Empieza gratis <ArrowRight className="h-4 w-4" />
                 </Button>
@@ -94,14 +96,14 @@ const HomePage = () => {
                   Descubre cómo funciona
                 </a>
               </div>
-              <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-neutral-500">
+              <div data-reveal data-reveal-delay="4" className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-neutral-500">
                 <span className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-400" />Sin tarjeta de crédito</span>
                 <span className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-400" />Configuración en 5 minutos</span>
               </div>
             </div>
             <div className="relative mx-auto w-full max-w-md">
               <div className="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-violet-500/20 to-cyan-400/10 blur-2xl" />
-              <div className="relative rounded-[1.5rem] border border-white/10 bg-[#111116] p-3 shadow-2xl shadow-black/50">
+              <div data-reveal data-landing-card className="landing-interactive-card relative rounded-[1.5rem] border border-white/10 bg-[#111116] p-3 shadow-2xl shadow-black/50">
                 <div className="rounded-[1.1rem] border border-white/10 bg-[#0b0b0f] p-5">
                   <div className="home-preview-enter mb-8 flex items-center justify-between">
                     <div>
@@ -159,31 +161,31 @@ const HomePage = () => {
         </section>
 
         <div className="border-y border-white/10 bg-white/[0.025] px-5 py-5 sm:px-8">
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
+          <div data-reveal className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
             <span className="text-xs uppercase tracking-[0.18em] text-neutral-500">Todo lo que necesitas para crecer con confianza</span>
             <div className="flex items-center gap-5 text-xs text-neutral-400"><span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-violet-300" />Datos seguros</span><span className="flex items-center gap-1.5"><Zap className="h-4 w-4 text-cyan-300" />Resultados accionables</span></div>
           </div>
         </div>
 
         <section id="producto" className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
-          <div className="max-w-2xl">
+          <div data-reveal className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-300">Una visión completa</p>
             <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl">Tu reputación, por fin bajo control.</h2>
             <p className="mt-5 text-base leading-7 text-neutral-400">Menos herramientas dispersas. Más claridad para saber qué está funcionando y qué puedes mejorar hoy.</p>
           </div>
           <div className="mt-12 grid gap-4 lg:grid-cols-12">
-            <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-violet-500/15 to-white/[0.03] p-6 lg:col-span-7 lg:p-8">
+            <div data-reveal data-landing-card className="landing-interactive-card rounded-2xl border border-white/10 bg-gradient-to-br from-violet-500/15 to-white/[0.03] p-6 lg:col-span-7 lg:p-8">
               <Sparkles className="h-6 w-6 text-violet-300" /><h3 className="mt-12 text-2xl font-semibold">Respuestas que suenan a ti</h3><p className="mt-3 max-w-md text-sm leading-6 text-neutral-400">La IA entiende cada reseña, detecta el contexto y prepara una respuesta humana, cercana y lista para publicar.</p>
               <div className="mt-8 rounded-xl border border-white/10 bg-black/20 p-4 text-sm text-neutral-300">“Gracias por compartir tu experiencia. Hemos revisado lo ocurrido con el equipo y ya estamos trabajando para mejorar...”</div>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 lg:col-span-5 lg:p-8">
+            <div data-reveal data-landing-card className="landing-interactive-card rounded-2xl border border-white/10 bg-white/[0.03] p-6 lg:col-span-5 lg:p-8">
               <MessageCircle className="h-6 w-6 text-cyan-300" /><h3 className="mt-12 text-2xl font-semibold">Más conversaciones, menos trabajo</h3><p className="mt-3 text-sm leading-6 text-neutral-400">Automatiza solicitudes por QR y email en el momento de mayor satisfacción.</p>
               <div className="mt-7 flex items-center gap-2 text-xs text-neutral-400"><span className="h-2 w-2 rounded-full bg-emerald-400" />Flujos activos 24/7</div>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 lg:col-span-5 lg:p-8">
+            <div data-reveal data-landing-card className="landing-interactive-card rounded-2xl border border-white/10 bg-white/[0.03] p-6 lg:col-span-5 lg:p-8">
               <BarChart3 className="h-6 w-6 text-amber-300" /><h3 className="mt-12 text-2xl font-semibold">Decisiones con datos</h3><p className="mt-3 text-sm leading-6 text-neutral-400">Identifica patrones, problemas recurrentes y oportunidades antes que tu competencia.</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-cyan-500/10 to-white/[0.03] p-6 lg:col-span-7 lg:p-8">
+            <div data-reveal data-landing-card className="landing-interactive-card rounded-2xl border border-white/10 bg-gradient-to-br from-cyan-500/10 to-white/[0.03] p-6 lg:col-span-7 lg:p-8">
               <TrendingUp className="h-6 w-6 text-emerald-300" /><h3 className="mt-12 text-2xl font-semibold">Una relación que crece</h3><p className="mt-3 max-w-md text-sm leading-6 text-neutral-400">Conecta reseñas, clientes y fidelización para que cada visita abra la puerta a la siguiente.</p>
               <div className="mt-8 flex flex-wrap gap-2 text-xs text-neutral-400"><span className="rounded-full border border-white/10 px-3 py-1.5">Reseñas</span><span className="rounded-full border border-white/10 px-3 py-1.5">Puntos</span><span className="rounded-full border border-white/10 px-3 py-1.5">Clientes</span><span className="rounded-full border border-white/10 px-3 py-1.5">Analítica</span></div>
             </div>
@@ -193,19 +195,19 @@ const HomePage = () => {
         <section id="como-funciona" className="border-y border-white/10 bg-[#0d0d12] px-5 py-24 sm:px-8 lg:py-32">
           <div className="mx-auto max-w-7xl">
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-              <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Empieza hoy</p><h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl">Simple para ti.<br />Notable para tus clientes.</h2></div>
-              <p className="max-w-sm text-sm leading-6 text-neutral-400">Una puesta en marcha sencilla para que puedas dedicar tu tiempo a tu negocio, no a perseguir herramientas.</p>
+              <div data-reveal><p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Empieza hoy</p><h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl">Simple para ti.<br />Notable para tus clientes.</h2></div>
+              <p data-reveal data-reveal-delay="1" className="max-w-sm text-sm leading-6 text-neutral-400">Una puesta en marcha sencilla para que puedas dedicar tu tiempo a tu negocio, no a perseguir herramientas.</p>
             </div>
             <div className="mt-14 grid gap-8 md:grid-cols-3">
               {[["01", "Conecta tu negocio", "Importa tu ficha y reúne tus canales en un solo panel."], ["02", "Activa tus solicitudes", "Comparte tu QR o automatiza invitaciones por email."], ["03", "Mejora cada semana", "Lee los patrones, responde mejor y convierte más visitas."]].map(([number, title, description]) => (
-                <div key={number} className="border-t border-white/15 pt-5"><span className="text-sm text-violet-300">{number}</span><h3 className="mt-10 text-xl font-semibold">{title}</h3><p className="mt-3 text-sm leading-6 text-neutral-400">{description}</p></div>
+                <div data-reveal data-reveal-delay={number === "02" ? "1" : number === "03" ? "2" : undefined} data-landing-card key={number} className="landing-interactive-card border-t border-white/15 pt-5"><span className="text-sm text-violet-300">{number}</span><h3 className="mt-10 text-xl font-semibold">{title}</h3><p className="mt-3 text-sm leading-6 text-neutral-400">{description}</p></div>
               ))}
             </div>
           </div>
         </section>
 
         <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
-          <div className="relative overflow-hidden rounded-3xl border border-violet-400/20 bg-gradient-to-br from-violet-600/25 via-[#16131f] to-cyan-500/10 px-6 py-14 text-center sm:px-12">
+          <div data-reveal data-landing-card className="landing-interactive-card relative overflow-hidden rounded-3xl border border-violet-400/20 bg-gradient-to-br from-violet-600/25 via-[#16131f] to-cyan-500/10 px-6 py-14 text-center sm:px-12">
             <div className="pointer-events-none absolute left-1/2 top-0 h-48 w-96 -translate-x-1/2 rounded-full bg-violet-400/20 blur-3xl" />
             <div className="relative"><Star className="mx-auto h-6 w-6 fill-amber-300 text-amber-300" /><h2 className="mx-auto mt-5 max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">Tu próxima gran reseña empieza hoy.</h2><p className="mx-auto mt-5 max-w-xl text-sm leading-6 text-violet-100/70 sm:text-base">Únete a los negocios que convierten la confianza en crecimiento sostenible.</p><Button as="link" variant="secondary" href="/sign-up" className="relative mt-8 border-white bg-white px-7 !text-black shadow-none hover:bg-violet-100">Comenzar gratis <ArrowRight className="h-4 w-4" /></Button></div>
           </div>
