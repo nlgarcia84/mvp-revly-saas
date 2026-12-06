@@ -1,5 +1,9 @@
+import { Suspense } from "react";
+import LandingGoogleReviews from "@/components/landing-google-reviews";
 import LandingHeader from "@/components/landing-header";
 import Button from "@/components/ui/button";
+import LandingLights from "@/components/landing-lights";
+import LandingLogoCarousel from "@/components/landing-logo-carousel";
 import LandingMotion from "@/components/landing-motion";
 import AnimatedNumber from "@/components/animated-number";
 import {
@@ -43,8 +47,7 @@ const HomePage = () => {
       <main data-landing-motion id="contenido" tabIndex={-1} className="dark-surface scroll-mt-24 overflow-hidden bg-[#08080a] text-white">
         <LandingMotion />
         <section className="relative px-5 pb-20 pt-32 sm:px-8 sm:pb-28 sm:pt-40">
-          <div className="pointer-events-none absolute left-1/2 top-0 h-[620px] w-[900px] -translate-x-1/2 animate-float-slow rounded-full bg-violet-600/15 blur-[130px]" />
-          <div className="pointer-events-none absolute right-[-180px] top-40 h-96 w-96 animate-float-slow-reverse rounded-full bg-cyan-500/10 blur-[110px]" />
+          <LandingLights />
           <div className="relative mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1fr_0.9fr] lg:gap-20">
             <div className="max-w-3xl">
               <div data-reveal className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-violet-200">
@@ -136,6 +139,14 @@ const HomePage = () => {
           </div>
         </div>
 
+        <LandingLogoCarousel
+          logos={[
+            { name: "Salsabil", src: "/client-logos/salsabil.png", height: 45 },
+            { name: "Adara Fisioterapia", src: "/client-logos/adara-fisioterapia.png", height: 45 },
+            { name: "Halal Fried Chicken", src: "/client-logos/halal-fried-chicken.png", height: 68 },
+          ]}
+        />
+
         <section id="producto" className="scroll-mt-24 mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
           <div data-reveal className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-300">Una visión completa</p>
@@ -174,6 +185,8 @@ const HomePage = () => {
             </div>
           </div>
         </section>
+
+        <Suspense fallback={null}><LandingGoogleReviews /></Suspense>
 
         <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
           <div data-reveal data-landing-card className="landing-interactive-card relative overflow-hidden rounded-3xl border border-violet-400/20 bg-gradient-to-br from-violet-600/25 via-[#16131f] to-cyan-500/10 px-6 py-14 text-center sm:px-12">
