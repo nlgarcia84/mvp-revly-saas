@@ -36,9 +36,33 @@ async function fetchGooglePlace(placeId: string): Promise<GooglePlace | undefine
   }
 }
 
+async function fetchGoogleRating(placeId: string): Promise<GooglePlace | undefined> {
+  const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+  if (!apiKey) return;
+
+  // Existing projects can have a key authorized for Place Details (Legacy) only.
+  const url = new URL("https://maps.googleapis.com/maps/api/place/details/json");
+  url.search = new URLSearchParams({
+    place_id: placeId,
+    fields: "rating,user_ratings_total",
+    key: apiKey,
+  }).toString();
+
+  try {
+    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(2500) });
+    if (!response.ok) return;
+    const payload = await response.json() as { status: string; result?: { rating?: number; user_ratings_total?: number } };
+    if (payload.status === "OK" && payload.result) {
+      return { rating: payload.result.rating, userRatingCount: payload.result.user_ratings_total };
+    }
+  } catch {
+    // The verified listing remains reachable if Google cannot load the rating.
+  }
+}
+
 export default async function LandingGoogleReviews() {
   const fallbackMapsUrl = `https://www.google.com/maps/search/?api=1&query=Revly&query_place_id=${revlyPlaceId}`;
-  const place = await fetchGooglePlace(revlyPlaceId);
+  const place = await fetchGooglePlace(revlyPlaceId) ?? await fetchGoogleRating(revlyPlaceId);
   const reviews = place?.reviews?.filter((review) => review.authorAttribution?.displayName && review.googleMapsUri).slice(0, 3) ?? [];
   const mapsUrl = place?.googleMapsUri ?? fallbackMapsUrl;
   const rating = place?.rating;
