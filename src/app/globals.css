@@ -396,24 +396,6 @@ html:not(.dark) .skeleton-shimmer {
   }
 }
 
-@keyframes float-slow {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(24px, -20px, 0) scale(1.08);
-  }
-}
-
-.animate-float-slow {
-  animation: float-slow 9s ease-in-out infinite;
-}
-
-.animate-float-slow-reverse {
-  animation: float-slow 12s ease-in-out infinite reverse;
-}
-
 /* Neon: el halo de los gráficos late como el tubo de un cartel de
    neón. El pulso solo afecta a la opacidad del halo difuso, nunca al
    trazo principal, para que la lectura del dato no parpadee. */
@@ -639,4 +621,65 @@ html:not(.dark) .skeleton-shimmer {
   background-color: transparent;
   border-color: rgb(255 255 255 / 0.08);
   backdrop-filter: blur(20px) brightness(0.65);
+}
+
+.landing-lights {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.landing-light {
+  position: absolute;
+  width: clamp(24rem, 75vw, 65rem);
+  aspect-ratio: 1.4;
+  border-radius: 50%;
+  animation: landing-light-drift var(--light-duration) ease-in-out infinite;
+  animation-delay: var(--light-delay);
+}
+
+.landing-light-violet {
+  --light-x: clamp(5rem, 22vw, 20rem);
+  --light-y: 8rem;
+  --light-duration: 15s;
+  --light-delay: -2s;
+  top: -38%;
+  left: -20%;
+  background: radial-gradient(ellipse, rgb(124 58 237 / 0.48), transparent 70%);
+}
+
+.landing-light-cyan {
+  --light-x: clamp(-18rem, -18vw, -4rem);
+  --light-y: -7rem;
+  --light-duration: 19s;
+  --light-delay: -9s;
+  top: 16%;
+  right: -25%;
+  background: radial-gradient(ellipse, rgb(34 211 238 / 0.24), transparent 68%);
+}
+
+.landing-light-pink {
+  --light-x: clamp(3rem, 16vw, 14rem);
+  --light-y: -8rem;
+  --light-duration: 22s;
+  --light-delay: -5s;
+  bottom: -34%;
+  left: 10%;
+  background: radial-gradient(ellipse, rgb(192 38 211 / 0.22), transparent 66%);
+}
+
+@keyframes landing-light-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.94); opacity: 0.68; }
+  50% { transform: translate3d(var(--light-x), var(--light-y), 0) scale(1.14); opacity: 1; }
+}
+
+.landing-lights[data-paused="true"] .landing-light {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-light {
+    animation-name: none;
+  }
 }
