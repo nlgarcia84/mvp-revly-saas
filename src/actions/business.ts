@@ -87,6 +87,14 @@ const businessDashboardSelect = {
   createdAt: true,
 } as const;
 
+const businessListSelect = {
+  id: true,
+  name: true,
+  slug: true,
+  image: true,
+  googleLink: true,
+} as const;
+
 // Contrato mínimo para páginas públicas. No incluir aquí campos internos,
 // identificadores de integración, tokens, cachés ni configuración privada.
 const businessSlugPublicSelect = {
@@ -138,6 +146,42 @@ function toPublicBusiness<T extends {
   };
 }
 
+type DashboardBusinessInput = {
+  id: string;
+  name: string;
+  slug: string | null;
+  image: string | null;
+  googleLink: string | null;
+  loyaltyEnabled: boolean;
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  openingHours: unknown;
+  photos: unknown;
+  reservationConfig: unknown;
+  createdAt: Date;
+  _count: { customers: number };
+};
+
+function toDashboardBusiness(business: DashboardBusinessInput) {
+  return {
+    id: business.id,
+    name: business.name,
+    slug: business.slug,
+    image: business.image,
+    googleLink: business.googleLink,
+    loyaltyEnabled: business.loyaltyEnabled,
+    address: business.address,
+    latitude: business.latitude,
+    longitude: business.longitude,
+    openingHours: parseOpeningHours(business.openingHours),
+    photos: sanitizePublicPhotos(business.photos),
+    reservationConfig: parseReservationConfig(business.reservationConfig),
+    createdAt: business.createdAt,
+    _count: business._count,
+  };
+}
+
 // Devuelve todos los negocios del usuario, con el recuento de clientes.
 export const getBusinesses = async () => {
   const userId = await getUserId();
@@ -145,7 +189,7 @@ export const getBusinesses = async () => {
 
   return prisma.business.findMany({
     where: { userId },
-    select: { ...businessDashboardSelect, _count: { select: { customers: true } } },
+    select: { ...businessListSelect, _count: { select: { customers: true } } },
   });
 };
 
@@ -155,13 +199,15 @@ export const getBusinessForDashboard = async (id: string) => {
   const userId = await getUserId();
   if (!userId) return null;
 
-  return prisma.business.findFirst({
+  const business = await prisma.business.findFirst({
     where: { id, userId },
     select: {
       ...businessDashboardSelect,
       _count: { select: { customers: true } },
     },
   });
+
+  return business ? toDashboardBusiness(business) : null;
 };
 
 // Carga el estado compartido del dashboard con una sola comprobación de
@@ -183,7 +229,10 @@ export const getDashboardBusinessData = async (id: string) => {
     getPlan(userId),
   ]);
 
-  return { business, features: [...plan.features] };
+  return {
+    business: business ? toDashboardBusiness(business) : null,
+    features: [...plan.features],
+  };
 };
 
 // Busca un negocio por su slug (página pública, sin autenticación).

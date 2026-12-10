@@ -17,7 +17,6 @@ import {
   MAX_SLOTS_PER_DAY,
   parseOpeningHoursOrDefault,
   type OpeningHours,
-  type StorePhoto,
 } from "@/lib/store-hours";
 
 // ──────────────────────────────────────────────
@@ -41,6 +40,8 @@ type StoreLocatorSectionProps = {
   onSaved?: () => void;
 };
 
+type PublicPhoto = { url: string };
+
 const inputClass =
   "w-full px-3 py-2.5 border border-neutral-200 dark:border-neutral-700 rounded-md text-sm text-neutral-950 dark:text-neutral-100 bg-white dark:bg-neutral-800 outline-none focus:border-neutral-950 dark:focus:border-neutral-400 focus:shadow-[0_0_0_2px_rgba(0,0,0,0.05)]";
 
@@ -49,14 +50,13 @@ const labelClass = "block text-xs font-medium mb-[6px] text-neutral-500";
 const buttonSecondary =
   "inline-flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-md border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:border-neutral-950 dark:hover:border-neutral-500 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
 
-const parsePhotos = (value: unknown): StorePhoto[] =>
+const parsePhotos = (value: unknown): PublicPhoto[] =>
   Array.isArray(value)
     ? value.filter(
-        (photo): photo is StorePhoto =>
+        (photo): photo is PublicPhoto =>
           !!photo &&
           typeof photo === "object" &&
-          typeof (photo as StorePhoto).url === "string" &&
-          typeof (photo as StorePhoto).path === "string",
+          typeof (photo as PublicPhoto).url === "string",
       )
     : [];
 
@@ -104,7 +104,7 @@ const StoreLocatorSection = ({
   const [hours, setHours] = useState<OpeningHours>(() =>
     parseOpeningHoursOrDefault(initial.openingHours ?? DEFAULT_OPENING_HOURS),
   );
-  const [photos, setPhotos] = useState<StorePhoto[]>(() =>
+  const [photos, setPhotos] = useState<PublicPhoto[]>(() =>
     parsePhotos(initial.photos),
   );
 
@@ -286,10 +286,10 @@ const StoreLocatorSection = ({
     setUploading(false);
   };
 
-  const handleDeletePhoto = async (path: string) => {
+  const handleDeletePhoto = async (url: string) => {
     setError("");
-    setDeletingPath(path);
-    const result = await deleteBusinessPhoto(businessId, path);
+    setDeletingPath(url);
+    const result = await deleteBusinessPhoto(businessId, url);
     if (result.success) {
       setPhotos(result.photos);
     } else {
@@ -414,7 +414,7 @@ const StoreLocatorSection = ({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {photos.map((photo) => (
             <div
-              key={photo.path}
+              key={photo.url}
               className="relative w-full h-28 rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800"
             >
               <Image
@@ -426,8 +426,8 @@ const StoreLocatorSection = ({
               />
               <button
                 type="button"
-                onClick={() => handleDeletePhoto(photo.path)}
-                disabled={deletingPath === photo.path}
+                onClick={() => handleDeletePhoto(photo.url)}
+                disabled={deletingPath === photo.url}
                 aria-label="Eliminar foto"
                 className="absolute top-1.5 right-1.5 w-7 h-7 rounded-md bg-black/60 text-white text-xs font-medium flex items-center justify-center hover:bg-black/80 transition-colors disabled:opacity-50 cursor-pointer"
               >
