@@ -6,6 +6,8 @@ import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { resolveShortUrl } from '@/lib/google-places';
 import { getPlan, canCreateBusiness } from '@/lib/subscription';
 import { requestEmailChallenge } from '@/lib/public-customer-access';
+import { parseReservationConfig } from '@/lib/reservations';
+import { parseOpeningHours } from '@/lib/store-hours';
 
 // Convierte un texto en un slug URL-friendly: minúsculas, sin acentos y
 // espacios convertidos en guiones. "Cafetería El Centro" → "cafeteria-el-centro".
@@ -59,16 +61,17 @@ export const createBusiness = async (data: {
 
   return prisma.business.create({
     data: { name: data.name, slug, googleLink, userId },
+    select: { id: true },
   });
 };
 
-// ── Campos seguros para el cliente ──────────────────────
+// ── Campos seguros para el dashboard ────────────────────
 // La tabla Business guarda tokens de OAuth (Google, Instagram, Facebook)
 // y cachés JSON que NUNCA deben salir del servidor. Cualquier acción
 // que devuelva un negocio a un componente "use client" debe usar este
 // select explícito en lugar de findMany/findUnique sin select.
 // ─────────────────────────────────────────────────────────
-const businessPublicSelect = {
+const businessDashboardSelect = {
   id: true,
   name: true,
   slug: true,
@@ -84,6 +87,57 @@ const businessPublicSelect = {
   createdAt: true,
 } as const;
 
+// Contrato mínimo para páginas públicas. No incluir aquí campos internos,
+// identificadores de integración, tokens, cachés ni configuración privada.
+const businessSlugPublicSelect = {
+  name: true,
+  slug: true,
+  address: true,
+  latitude: true,
+  longitude: true,
+  openingHours: true,
+  photos: true,
+  reservationConfig: true,
+} as const;
+
+type PublicPhoto = { url: string };
+
+function sanitizePublicPhotos(value: unknown): PublicPhoto[] {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .filter(
+      (photo): photo is { url: string } =>
+        !!photo &&
+        typeof photo === 'object' &&
+        typeof (photo as { url?: unknown }).url === 'string',
+    )
+    .slice(0, 8)
+    .map(({ url }) => ({ url }));
+}
+
+function toPublicBusiness<T extends {
+  name: string;
+  slug: string | null;
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  openingHours: unknown;
+  photos: unknown;
+  reservationConfig: unknown;
+}>(business: T) {
+  return {
+    name: business.name,
+    slug: business.slug,
+    address: business.address,
+    latitude: business.latitude,
+    longitude: business.longitude,
+    openingHours: parseOpeningHours(business.openingHours),
+    photos: sanitizePublicPhotos(business.photos),
+    reservationConfig: parseReservationConfig(business.reservationConfig),
+  };
+}
+
 // Devuelve todos los negocios del usuario, con el recuento de clientes.
 export const getBusinesses = async () => {
   const userId = await getUserId();
@@ -91,7 +145,7 @@ export const getBusinesses = async () => {
 
   return prisma.business.findMany({
     where: { userId },
-    select: { ...businessPublicSelect, _count: { select: { customers: true } } },
+    select: { ...businessDashboardSelect, _count: { select: { customers: true } } },
   });
 };
 
@@ -104,7 +158,7 @@ export const getBusinessForDashboard = async (id: string) => {
   return prisma.business.findFirst({
     where: { id, userId },
     select: {
-      ...businessPublicSelect,
+      ...businessDashboardSelect,
       _count: { select: { customers: true } },
     },
   });
@@ -122,7 +176,7 @@ export const getDashboardBusinessData = async (id: string) => {
     prisma.business.findFirst({
       where: { id, userId },
       select: {
-        ...businessPublicSelect,
+        ...businessDashboardSelect,
         _count: { select: { customers: true } },
       },
     }),
@@ -134,7 +188,12 @@ export const getDashboardBusinessData = async (id: string) => {
 
 // Busca un negocio por su slug (página pública, sin autenticación).
 export const getBusinessBySlug = async (slug: string) => {
-  return prisma.business.findUnique({ where: { slug }, select: businessPublicSelect });
+  const business = await prisma.business.findUnique({
+    where: { slug },
+    select: businessSlugPublicSelect,
+  });
+
+  return business ? toPublicBusiness(business) : null;
 };
 
 // Solicita un registro público: el punto de bienvenida se concede después del OTP.
@@ -199,6 +258,7 @@ export const updateBusiness = async (
       emailTemplate: data.emailTemplate || null,
       ticketFormat: data.ticketFormat || null,
     },
+    select: { id: true },
   });
 };
 
@@ -209,6 +269,7 @@ export const deleteBusiness = async (id: string) => {
 
   const business = await prisma.business.findFirst({
     where: { id, userId },
+    select: { id: true },
   });
   if (!business) throw new Error('Negocio no encontrado');
 
@@ -225,6 +286,7 @@ export const uploadBusinessImage = async (
 
   const business = await prisma.business.findFirst({
     where: { id: businessId, userId },
+    select: { id: true },
   });
   if (!business) throw new Error('Negocio no encontrado');
 

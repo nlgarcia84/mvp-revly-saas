@@ -141,15 +141,18 @@ export const getBusinessProfileStatus = async (businessId: string) => {
   const userId = await requireUserId();
 
   const business = await prisma.business.findFirst({
-    where: { id: businessId, userId },
+    where: {
+      id: businessId,
+      userId,
+      googleBusinessAccessToken: { not: null },
+    },
     select: {
-      googleBusinessAccessToken: true,
       googleBusinessAccountId: true,
       googleBusinessLocationId: true,
     },
   });
 
-  if (!business?.googleBusinessAccessToken) {
+  if (!business) {
     return { connected: false };
   }
 

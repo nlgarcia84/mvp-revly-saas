@@ -19,7 +19,8 @@ export async function GET(
 
   const business = await prisma.business.findFirst({
     where: { id: businessId, userId },
-    include: {
+    select: {
+      name: true,
       _count: { select: { customers: true } },
     },
   });
