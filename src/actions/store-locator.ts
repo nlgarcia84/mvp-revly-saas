@@ -272,7 +272,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 export type PhotoActionResult = {
   success: boolean;
   error?: string;
-  photos?: StorePhoto[];
+  photos?: Array<{ url: string }>;
 };
 
 // Normaliza el JSON de la BD a un array de fotos válido.
@@ -285,6 +285,10 @@ function parsePhotos(value: unknown): StorePhoto[] {
       typeof (photo as StorePhoto).url === 'string' &&
       typeof (photo as StorePhoto).path === 'string',
   );
+}
+
+function toPublicPhotos(photos: StorePhoto[]): Array<{ url: string }> {
+  return photos.map(({ url }) => ({ url }));
 }
 
 // Sube una foto del local al bucket "business-photos" y la
@@ -335,7 +339,7 @@ export async function uploadBusinessPhoto(
       data: { photos: nextPhotos },
     });
 
-    return { success: true, photos: nextPhotos };
+    return { success: true, photos: toPublicPhotos(nextPhotos) };
   } catch (error) {
     return {
       success: false,
@@ -347,20 +351,20 @@ export async function uploadBusinessPhoto(
 // Elimina una foto del local (de Supabase Storage y de la lista).
 export async function deleteBusinessPhoto(
   businessId: string,
-  path: string,
+  url: string,
 ): Promise<PhotoActionResult> {
   try {
     const business = await requireOwnedBusiness(businessId);
 
-    if (!path || !path.startsWith(`${businessId}/`)) {
+    if (!url || typeof url !== 'string') {
       throw new Error('Foto no válida');
     }
 
     const photos = parsePhotos(business.photos);
-    const photo = photos.find((item) => item.path === path);
+    const photo = photos.find((item) => item.url === url);
     if (!photo) throw new Error('La foto ya no existe');
 
-    const nextPhotos = photos.filter((item) => item.path !== path);
+    const nextPhotos = photos.filter((item) => item.url !== url);
 
     await prisma.business.update({
       where: { id: businessId },
@@ -376,12 +380,12 @@ export async function deleteBusinessPhoto(
       );
       await supabaseAdmin.storage
         .from(BUSINESS_PHOTOS_BUCKET)
-        .remove([path]);
+        .remove([photo.path]);
     } catch {
       // ignorado a propósito
     }
 
-    return { success: true, photos: nextPhotos };
+    return { success: true, photos: toPublicPhotos(nextPhotos) };
   } catch (error) {
     return {
       success: false,
