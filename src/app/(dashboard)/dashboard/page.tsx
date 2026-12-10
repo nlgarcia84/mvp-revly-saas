@@ -12,18 +12,28 @@ export default async function DashboardPage() {
   if (!authUser) redirect('/sign-in');
 
   const userId = authUser.id;
-  const [user, planData, businesses] = await Promise.all([
+  const [
+    user,
+    planData,
+    businesses,
+    googleConnections,
+    instagramConnections,
+    facebookConnections,
+  ] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId } }),
     getPlan(userId),
     prisma.business.findMany({
       where: { userId },
-      select: {
-        createdAt: true,
-        googleBusinessAccessToken: true,
-        instagramAccessToken: true,
-        facebookAccessToken: true,
-        _count: { select: { customers: true } },
-      },
+      select: { createdAt: true, _count: { select: { customers: true } } },
+    }),
+    prisma.business.count({
+      where: { userId, googleBusinessAccessToken: { not: null } },
+    }),
+    prisma.business.count({
+      where: { userId, instagramAccessToken: { not: null } },
+    }),
+    prisma.business.count({
+      where: { userId, facebookAccessToken: { not: null } },
     }),
   ]);
   const name =
@@ -35,14 +45,8 @@ export default async function DashboardPage() {
     (total, business) => total + business._count.customers,
     0,
   );
-  const connectedChannels = businesses.reduce(
-    (total, business) =>
-      total +
-      Number(Boolean(business.googleBusinessAccessToken)) +
-      Number(Boolean(business.instagramAccessToken)) +
-      Number(Boolean(business.facebookAccessToken)),
-    0,
-  );
+  const connectedChannels =
+    googleConnections + instagramConnections + facebookConnections;
   const latestBusiness = businesses.reduce<Date | null>(
     (latest, business) =>
       !latest || business.createdAt > latest ? business.createdAt : latest,
