@@ -1,7 +1,14 @@
 'use client';
 
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { ChevronDown, MessageSquareReply, SlidersHorizontal } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  CircleDot,
+  MessageSquareReply,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { getBusinessGoogleReviews } from '@/actions/google-reviews';
 import ReviewResponseAssistant, { type ReviewDraft } from '@/components/review-response-assistant';
 import { Card, nCard } from '@/components/ui/card';
@@ -34,6 +41,8 @@ type BadReview = {
   text: string;
   businessName: string;
 };
+
+type ReviewBucket = 'all' | 'pending' | 'critical' | 'medium' | 'positive';
 
 const seenKey = (businessId: string) => `gr_seen_${businessId}`;
 
@@ -115,6 +124,7 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   const [responseModal, setResponseModal] = useState<ReviewDraft | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [reviewBucket, setReviewBucket] = useState<ReviewBucket>('all');
   const [categoryIndex, setCategoryIndex] = useState<Record<string, string[]>>({});
 
   // Recibe el índice de categorías desde SmartAnalyticsSection (tras analizar).
@@ -194,6 +204,14 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
   const pending = hasReplyStatus ? data.reviews.filter((review) => review.hasReply === false) : [];
   const firstPending = pending.find((review) => review.reviewName);
 
+  const bucketCounts = useMemo(() => ({
+    all: data?.reviews.length ?? 0,
+    pending: pending.length,
+    critical: data?.reviews.filter((review) => review.rating <= 2).length ?? 0,
+    medium: data?.reviews.filter((review) => review.rating === 3).length ?? 0,
+    positive: data?.reviews.filter((review) => review.rating >= 4).length ?? 0,
+  }), [data, pending.length]);
+
   const openAssistant = (review: Omit<ReviewDraft, 'placeId'>, trigger: HTMLButtonElement) => {
     if (!data) return;
     responseTrigger.current = trigger;
@@ -210,6 +228,10 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
   };
 
   const filtered = data?.reviews.filter((r) => {
+    if (reviewBucket === 'pending' && (!hasReplyStatus || r.hasReply !== false)) return false;
+    if (reviewBucket === 'critical' && r.rating > 2) return false;
+    if (reviewBucket === 'medium' && r.rating !== 3) return false;
+    if (reviewBucket === 'positive' && r.rating < 4) return false;
     if (selectedCategory) {
       const cats = categoriesOf(r);
       if (!cats.some((c) => c.toLowerCase() === selectedCategory.toLowerCase())) {
@@ -305,6 +327,55 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
           </div>
         </Card>
 
+        {data.source !== 'google-business-profile' && (
+          <div className="flex items-start gap-3 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+            <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <p>
+              Esta cuenta está mostrando las 5 reseñas de Places. Para traer todo el historial y activar la paginación,
+              conecta el negocio con Google Business Profile desde Redes sociales.
+            </p>
+          </div>
+        )}
+
+        <div className="grid items-start gap-4 lg:grid-cols-[210px_minmax(0,1fr)]">
+          <aside className="rounded-xl border border-white/10 bg-(--dash-panel) p-2 lg:sticky lg:top-4">
+            <p className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
+              Ver reseñas
+            </p>
+            <nav aria-label="Clasificación de reseñas" className="space-y-1">
+              {([
+                ['all', 'Todas', bucketCounts.all, CircleDot, 'text-neutral-300'],
+                ['pending', 'Pendientes', bucketCounts.pending, MessageSquareReply, 'text-violet-300'],
+                ['critical', 'Críticas', bucketCounts.critical, AlertCircle, 'text-red-300'],
+                ['medium', 'Medias', bucketCounts.medium, CircleDot, 'text-amber-300'],
+                ['positive', 'Positivas', bucketCounts.positive, CheckCircle2, 'text-emerald-300'],
+              ] as const).map(([bucket, label, count, Icon, color]) => (
+                <button
+                  key={bucket}
+                  type="button"
+                  aria-pressed={reviewBucket === bucket}
+                  onClick={() => setReviewBucket(bucket)}
+                  className={`flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm transition-colors ${
+                    reviewBucket === bucket
+                      ? 'bg-white/10 text-white'
+                      : 'text-neutral-400 hover:bg-white/5 hover:text-neutral-100'
+                  }`}
+                >
+                  <Icon size={16} className={color} aria-hidden="true" />
+                  <span className="flex-1">{label}</span>
+                  <span className="text-xs tabular-nums text-neutral-500">{count}</span>
+                </button>
+              ))}
+            </nav>
+            {hasReplyStatus && pending.length === 0 && (
+              <div className="mt-2 flex items-center gap-2 border-t border-white/10 px-3 pt-3 text-xs text-emerald-300">
+                <CheckCircle2 size={14} aria-hidden="true" />
+                Todo respondido
+              </div>
+            )}
+          </aside>
+
+          <div className="min-w-0 space-y-4">
         <details className="group rounded-xl border border-white/10 bg-(--dash-panel)">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm text-neutral-300 hover:text-white [&::-webkit-details-marker]:hidden">
             <SlidersHorizontal size={15} aria-hidden="true" />
@@ -479,20 +550,27 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
                   )}
                 </div>
               ))}
-              {data.nextPageToken && (
-                <button
-                  type="button"
-                  onClick={() => load(data.nextPageToken)}
-                  disabled={loadingMore}
-                  className="mx-auto min-h-10 rounded-lg border border-white/15 px-4 text-sm text-neutral-300 hover:bg-white/5 hover:text-white disabled:cursor-wait disabled:opacity-60"
-                >
-                  {loadingMore ? 'Cargando…' : 'Cargar 50 reseñas más'}
-                </button>
-              )}
             </div>
           ) : (
             <p className="text-sm text-neutral-400 text-center py-6">No hay reseñas con estos filtros</p>
           )}
+          {data.nextPageToken && (
+            <button
+              type="button"
+              onClick={() => load(data.nextPageToken)}
+              disabled={loadingMore}
+              className="mx-auto min-h-10 rounded-lg border border-white/15 px-4 text-sm text-neutral-300 hover:bg-white/5 hover:text-white disabled:cursor-wait disabled:opacity-60"
+            >
+              {loadingMore ? 'Cargando…' : 'Cargar 50 reseñas más'}
+            </button>
+          )}
+          {!data.nextPageToken && data.source === 'google-business-profile' && (
+            <p className="pt-2 text-center text-xs text-neutral-500">
+              Has llegado al final de las reseñas disponibles.
+            </p>
+          )}
+        </div>
+          </div>
         </div>
       </div>
 
