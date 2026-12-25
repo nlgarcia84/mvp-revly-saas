@@ -313,7 +313,7 @@ const SocialConnectionsSection = ({
                 reseñas con Google Places.
               </p>
               <a
-                href={`/api/google-business/connect?businessId=${businessId}`}
+                href={`/api/google-business/connect?businessId=${businessId}&returnTo=reputacion`}
                 className="inline-flex items-center gap-2 text-xs font-medium px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors w-fit"
               >
                 <GoogleLogo className="w-4 h-4" />

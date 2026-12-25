@@ -13,6 +13,7 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const businessId = searchParams.get('businessId');
+    const returnTo = searchParams.get('returnTo') === 'reputacion' ? 'reputacion' : 'redes';
     if (!businessId) {
       return NextResponse.redirect(new URL('/business', request.url));
     }
@@ -28,13 +29,13 @@ export async function GET(request: Request) {
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
     const redirectUri = `${appUrl}/api/google-business/callback`;
 
-    // El state lleva el businessId para asociar los tokens a este negocio.
+    // El state lleva el negocio y la sección a la que volver tras OAuth.
     const oauthParams = new URLSearchParams({
       client_id: clientId,
       redirect_uri: redirectUri,
       response_type: 'code',
       scope: 'https://www.googleapis.com/auth/business.manage',
-      state: businessId,
+      state: `${businessId}:${returnTo}`,
       access_type: 'offline', // para obtener refresh token
       prompt: 'consent', // fuerza refresh token siempre
     });

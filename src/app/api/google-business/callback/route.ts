@@ -14,11 +14,13 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const code = searchParams.get("code");
     const authError = searchParams.get("error");
-    const businessId = searchParams.get("state");
+    const state = searchParams.get("state") ?? "";
+    const [businessId, requestedReturnTo] = state.split(":");
+    const returnTo = requestedReturnTo === "reputacion" ? "reputacion" : "redes";
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
     const settingsUrl = businessId
-      ? `${appUrl}/business/${businessId}/redes`
+      ? `${appUrl}/business/${businessId}/${returnTo}`
       : `${appUrl}/business`;
 
     if (authError) {
