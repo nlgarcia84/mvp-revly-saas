@@ -25,6 +25,8 @@ Revly — SaaS para gestión de negocios locales (reseñas Google, fidelización
 - Los features van en rama propia (`store-locator`, etc.) y se mergean a `main` con un PR: https://github.com/nlgarcia84/mvp-revly-saas/pulls
 
 ## Flujo de trabajo
+Para elegir perfil de Codex, consultar documentación oficial vigente y ejecutar comprobaciones locales, ver [Harness de ingeniería](docs/HARNESS.md).
+
 1. Crear una rama de feature y hacer los cambios.
 2. Ejecutar `npx prisma generate`, `npm run typecheck`, `npm run test:ci` y `npm run test:pipeline`.
 3. Abrir un PR a `main`, esperar CI y revisar la Preview con servicios de prueba.

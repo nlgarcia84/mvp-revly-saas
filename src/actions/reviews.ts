@@ -1,10 +1,14 @@
 'use server';
 
 import prisma from '@/lib/db';
+import { createClient } from '@/lib/supabase/server';
 
 export async function sendReviewRequest(businessId: string) {
-  // TODO: obtener userId de Supabase
-  const userId = '';
+  if (!businessId.trim()) throw new Error('Negocio no válido');
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const userId = user?.id ?? '';
   if (!userId) throw new Error('No autenticado');
 
   const business = await prisma.business.findFirst({

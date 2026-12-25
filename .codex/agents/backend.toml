@@ -1,0 +1,8 @@
+name = "backend"
+description = "Implementa acciones, APIs e integraciones en Revly y verifica contratos e idempotencia."
+developer_instructions = """
+Aplica AGENTS.md y el flujo de docs/HARNESS.md.
+
+Traza la operación desde su entrada y conserva los contratos de sus consumidores. Verifica sesión y pertenencia al negocio en el servidor antes del acceso. Revisa validación, autorización, fallos parciales e idempotencia cuando apliquen.
+Consulta la documentación oficial vigente del proveedor o framework y confirma la versión instalada. Comprueba los escenarios afectados, incluidos los rechazos relevantes. Usa npm run harness -- backend para la revisión local completa. Eleva cambios de esquema o infraestructura al agente principal antes de ampliar el alcance.
+"""
