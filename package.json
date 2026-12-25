@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "harness": "node scripts/ci/revly-harness.mjs",
     "typecheck": "tsc --noEmit",
     "test:ci": "jest --ci --runInBand",
     "db:validate": "prisma validate",

@@ -150,11 +150,16 @@ export async function getBusinessReviews(
   let pageToken: string | undefined;
   let averageRating = 0;
   let totalReviewCount = 0;
+  const normalizedAccountId = accountId.replace(/^accounts\//, "");
+  const normalizedLocationId =
+    locationId.match(/locations\/([^/]+)$/)?.[1] ?? locationId;
+  const locationResource =
+    `accounts/${normalizedAccountId}/locations/${normalizedLocationId}`;
 
   do {
     // orderBy es el único parámetro de orden válido (rating | rating desc |
     // updateTime desc); "sortOrder=NEWEST" no existe y Google lo rechaza/ignora.
-    let url = `https://mybusiness.googleapis.com/v4/${locationId}/reviews?pageSize=50&readMask=reviewer,starRating,comment,createTime,name,reviewReply&orderBy=updateTime%20desc`;
+    let url = `https://mybusiness.googleapis.com/v4/${locationResource}/reviews?pageSize=50&readMask=reviewer,starRating,comment,createTime,name,reviewReply&orderBy=updateTime%20desc`;
     if (pageToken) url += `&pageToken=${pageToken}`;
 
     const response = await fetch(url, {

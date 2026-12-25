@@ -2,9 +2,11 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
 
-// Pool de conexiones PostgreSQL. DATABASE_URL indica a qué base de datos
-// conectarse; Supabase es el proveedor utilizado por este proyecto.
-function getDatabaseUrl(): string {
+// En desarrollo, Next.js puede recargar los módulos varias veces. Guardar el
+// cliente en globalThis evita crear demasiadas conexiones a la base de datos.
+const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
+
+function createPrismaClient(): PrismaClient {
   const value = process.env.DATABASE_URL;
   if (!value) throw new Error('Falta DATABASE_URL.');
 
@@ -17,35 +19,37 @@ function getDatabaseUrl(): string {
     url.port = '6543';
     url.searchParams.set('pgbouncer', 'true');
   }
-  return url.toString();
+
+  const pool = new pg.Pool({
+    connectionString: url.toString(),
+    // Vercel puede ejecutar varias instancias en paralelo. El pool por defecto
+    // abre hasta 10 conexiones por instancia y agota el límite del pooler de
+    // Supabase (15 conexiones en modo sesión).
+    max: 1,
+    idleTimeoutMillis: 1_000,
+    connectionTimeoutMillis: 5_000,
+    ssl: { rejectUnauthorized: false },
+  });
+
+  // Prisma usa este adaptador para ejecutar sus consultas a través del driver
+  // oficial de PostgreSQL (`pg`).
+  const client = new PrismaClient({ adapter: new PrismaPg(pool) });
+  if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = client;
+  return client;
 }
 
-const pool = new pg.Pool({
-  connectionString: getDatabaseUrl(),
-  // Vercel puede ejecutar varias instancias en paralelo. El pool por defecto
-  // abre hasta 10 conexiones por instancia y agota el límite del pooler de
-  // Supabase (15 conexiones en modo sesión).
-  max: 1,
-  idleTimeoutMillis: 1_000,
-  connectionTimeoutMillis: 5_000,
-  ssl: { rejectUnauthorized: false },
+function getPrismaClient(): PrismaClient {
+  return globalForPrisma.prisma ?? createPrismaClient();
+}
+
+// Mantiene el contrato existente (`prisma.business.findMany(...)`) sin leer
+// DATABASE_URL hasta que una ruta realmente ejecute una consulta.
+const prisma = new Proxy({} as PrismaClient, {
+  get(_target, property) {
+    const client = getPrismaClient();
+    const value = Reflect.get(client, property, client);
+    return typeof value === "function" ? value.bind(client) : value;
+  },
 });
 
-// Prisma usa este adaptador para ejecutar sus consultas a través del driver
-// oficial de PostgreSQL (`pg`).
-const adapter = new PrismaPg(pool);
-
-// En desarrollo, Next.js puede recargar los módulos varias veces. Guardar el
-// cliente en globalThis evita crear demasiadas conexiones a la base de datos.
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
-
-// Se crea un único cliente Prisma y se reutiliza en toda la aplicación.
-const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter });
-
-// En producción no se guarda en globalThis porque el entorno gestiona el
-// ciclo de vida del proceso de forma diferente.
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
-
-// El resto de la aplicación importa este cliente para consultar PostgreSQL
-// mediante Prisma, por ejemplo: prisma.business.findMany(...).
 export default prisma;

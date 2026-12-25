@@ -3,6 +3,7 @@ node_modules/
 .DS_Store
 .env.local
 .vercel
+supabase/.temp/
 tsconfig.tsbuildinfo
 .env.production
 .env*.local
