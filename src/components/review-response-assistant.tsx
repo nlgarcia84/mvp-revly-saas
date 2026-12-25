@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, BriefcaseBusiness, Check, Coffee, Copy, LoaderCircle, PenLine, RotateCcw, Send, Sparkles, Star, X } from 'lucide-react';
+import { ArrowUpRight, BriefcaseBusiness, Check, Coffee, Copy, HeartHandshake, LoaderCircle, PenLine, RotateCcw, Send, Sparkles, Star, X, Zap } from 'lucide-react';
 import { generateReviewResponse, type ReviewResponsePreferences } from '@/actions/generate-response';
 import { replyToGoogleReview } from '@/actions/google-reviews';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -21,9 +21,11 @@ const secondary = `neumo-control ${button} border border-stone-200 bg-white text
 const hint = 'text-xs text-stone-600 dark:text-neutral-400';
 
 const toneOptions = [
-  { value: 'cercano', label: 'Cercano', description: 'Natural', icon: Coffee },
-  { value: 'profesional', label: 'Profesional', description: 'Cordial', icon: BriefcaseBusiness },
-  { value: 'formal', label: 'Formal', description: 'Respetuoso', icon: PenLine },
+  { value: 'cercano', label: 'Cercano', description: 'Humano y cálido', icon: Coffee },
+  { value: 'profesional', label: 'Profesional', description: 'Claro y resolutivo', icon: BriefcaseBusiness },
+  { value: 'formal', label: 'Formal', description: 'Cuidado y respetuoso', icon: PenLine },
+  { value: 'empatico', label: 'Empático', description: 'Valida y repara', icon: HeartHandshake },
+  { value: 'breve', label: 'Breve', description: 'Directo y conciso', icon: Zap },
 ] as const satisfies readonly {
   value: NonNullable<ReviewResponsePreferences['tone']>;
   label: string;
@@ -189,7 +191,7 @@ export default function ReviewResponseAssistant({
                   <legend className="mb-2 text-sm font-semibold">Preferencias de respuesta</legend>
                   <fieldset>
                     <legend className="mb-1.5 text-sm font-medium">Tono</legend>
-                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2">
                       {toneOptions.map(({ value, label, description, icon: Icon }) => (
                         <label key={value} className="relative min-w-0">
                           <input
@@ -211,6 +213,9 @@ export default function ReviewResponseAssistant({
                         </label>
                       ))}
                     </div>
+                    <p className="mt-2 text-xs text-stone-600 dark:text-neutral-400">
+                      La respuesta conservará el idioma de la reseña.
+                    </p>
                   </fieldset>
                   <label className="block text-sm font-medium">
                     Contexto <span className={hint}>(opcional)</span>

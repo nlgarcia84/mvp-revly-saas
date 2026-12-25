@@ -344,11 +344,11 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
             </p>
             <nav aria-label="Clasificación de reseñas" className="space-y-1">
               {([
-                ['all', 'Todas', bucketCounts.all, CircleDot, 'text-neutral-300'],
-                ['pending', 'Pendientes', bucketCounts.pending, MessageSquareReply, 'text-violet-300'],
-                ['critical', 'Críticas', bucketCounts.critical, AlertCircle, 'text-red-300'],
-                ['medium', 'Medias', bucketCounts.medium, CircleDot, 'text-amber-300'],
-                ['positive', 'Positivas', bucketCounts.positive, CheckCircle2, 'text-emerald-300'],
+                ['all', 'Todas las cargadas', bucketCounts.all, CircleDot, 'text-neutral-300'],
+                ['pending', 'Pendientes de respuesta', bucketCounts.pending, MessageSquareReply, 'text-violet-300'],
+                ['critical', 'Críticas (1–2★)', bucketCounts.critical, AlertCircle, 'text-red-300'],
+                ['medium', 'Medias (3★)', bucketCounts.medium, CircleDot, 'text-amber-300'],
+                ['positive', 'Positivas (4–5★)', bucketCounts.positive, CheckCircle2, 'text-emerald-300'],
               ] as const).map(([bucket, label, count, Icon, color]) => (
                 <button
                   key={bucket}
@@ -373,6 +373,9 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
                 Todo respondido
               </div>
             )}
+            <p className="mt-2 border-t border-white/10 px-3 pt-3 text-[11px] leading-relaxed text-neutral-500">
+              “Pendientes” es un subconjunto de las cargadas. Las categorías por estrellas suman el total y pueden incluir reseñas pendientes.
+            </p>
           </aside>
 
           <div className="min-w-0 space-y-4">
@@ -495,11 +498,15 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
                   ({data.userRatingsTotal} reseña{data.userRatingsTotal !== 1 ? 's' : ''})
                 </span>
               </div>
+              <p className="mt-1 text-xs text-neutral-500">
+                {data.reviews.length} {data.reviews.length === 1 ? 'reseña cargada' : 'reseñas cargadas'} en esta vista
+                {hasReplyStatus && ` · ${pending.length} pendientes de respuesta`}
+              </p>
             </div>
             <span className="text-xs text-neutral-400">
               {selectedCategory
                 ? `${filtered.length} mostradas · Categoría: ${selectedCategory}`
-                : `${filtered.length} cargadas${data.nextPageToken ? ' · hay más' : ''}`}
+                : `${filtered.length} mostradas${data.nextPageToken ? ' · hay más por cargar' : ''}`}
             </span>
           </div>
 
