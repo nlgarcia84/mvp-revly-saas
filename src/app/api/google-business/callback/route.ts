@@ -86,16 +86,30 @@ export async function GET(request: Request) {
     const firstAccountId = accounts[0].name; // "accounts/123456789"
     const firstAccountName = accounts[0].accountName ?? "";
 
-    // Ubicaciones: usamos el comodín "-" para listar locales de todas las
-    // cuentas a las que el usuario tiene acceso, no solo de la primera.
-    const locationsResult = await getBusinessLocations(accessToken, "-");
-    if (locationsResult.error) {
+    // Business Information devuelve los nombres como "locations/{id}" y no
+    // conserva la cuenta en el recurso. Listamos cada cuenta por separado para
+    // no perder la relación cuenta -> ubicación.
+    const locationsByAccount = await Promise.all(
+      accounts.map(async (account: any) => ({
+        account,
+        result: await getBusinessLocations(accessToken, account.name),
+      })),
+    );
+    const failedLocationRequest = locationsByAccount.find(
+      ({ result }) => result.error,
+    );
+    if (failedLocationRequest && locationsByAccount.every(({ result }) => result.error)) {
       return NextResponse.redirect(
-        `${settingsUrl}?bp_error=${encodeURIComponent(`Google Business Profile no está disponible para esta cuenta o región (ubicaciones). Detalle: ${locationsResult.error.slice(0, 500)}`)}`,
+        `${settingsUrl}?bp_error=${encodeURIComponent(`Google Business Profile no está disponible para esta cuenta o región (ubicaciones). Detalle: ${failedLocationRequest.result.error?.slice(0, 500)}`)}`,
       );
     }
 
-    const locations = locationsResult.locations;
+    const locations = locationsByAccount.flatMap(({ account, result }) =>
+      result.locations.map((location: any) => ({
+        account,
+        location,
+      })),
+    );
     if (locations.length === 0) {
       return NextResponse.redirect(
         `${settingsUrl}?bp_error=No se encontraron ubicaciones en tu cuenta de Business Profile`,
@@ -107,27 +121,17 @@ export async function GET(request: Request) {
       where: { id: businessId },
     });
 
-    let locationId = locations[0].name; // "accounts/.../locations/..."
+    let selectedLocation = locations[0];
     if (business) {
-      const matchingLocation = locations.find((location: any) =>
+      const matchingLocation = locations.find(({ location }) =>
         location.title?.toLowerCase().includes(business.name.toLowerCase()),
       );
-      if (matchingLocation) locationId = matchingLocation.name;
+      if (matchingLocation) selectedLocation = matchingLocation;
     }
 
-    // La ubicación incluye la cuenta propietaria en su nombre completo
-    // (accounts/{account}/locations/{location}). No debemos combinarla con
-    // accounts[0], porque las ubicaciones se han listado entre todas las
-    // cuentas y esa pareja puede hacer que GBP devuelva cero reseñas.
-    const locationAccountMatch = locationId.match(
-      /^accounts\/([^/]+)\/locations\//,
-    );
-    const selectedAccountId = locationAccountMatch
-      ? `accounts/${locationAccountMatch[1]}`
-      : firstAccountId;
-    const selectedAccount = accounts.find(
-      (account: any) => account.name === selectedAccountId,
-    );
+    const locationId = selectedLocation.location.name;
+    const selectedAccountId = selectedLocation.account.name ?? firstAccountId;
+    const selectedAccount = selectedLocation.account;
     const selectedAccountName =
       selectedAccount?.accountName ?? firstAccountName;
 
