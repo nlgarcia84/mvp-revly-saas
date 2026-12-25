@@ -202,6 +202,12 @@ export async function getBusinessReviews(
     pageToken = payload.nextPageToken;
   } while (pageToken);
 
+  console.info("[BusinessProfile] Reviews response", {
+    reviewCount: reviews.length,
+    totalReviewCount,
+    averageRating,
+  });
+
   return { reviews, averageRating, totalReviewCount };
 }
 
