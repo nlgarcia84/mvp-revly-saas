@@ -1,6 +1,7 @@
 import LandingHeader from "@/components/landing-header";
 import Button from "@/components/ui/button";
 import LandingMotion from "@/components/landing-motion";
+import ClientLogoCarousel from "@/components/client-logo-carousel";
 import AnimatedNumber from "@/components/animated-number";
 import {
   ArrowRight,
@@ -128,6 +129,8 @@ const HomePage = () => {
             </div>
           </div>
         </section>
+
+        <ClientLogoCarousel />
 
         <div className="border-y border-white/10 bg-white/[0.025] px-5 py-5 sm:px-8">
           <div data-reveal className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
