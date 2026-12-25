@@ -10,9 +10,11 @@
 import ReviewQrCard from "@/components/review-qr-card";
 import GoogleReviewsSection from '@/components/google-reviews-section';
 import { useBusiness } from '@/components/business-context';
+import { useOAuthMessages } from '@/lib/use-oauth-messages';
 
 const ReputacionPage = () => {
   const { id, business, features, loading, error, reload } = useBusiness();
+  const oauthMsg = useOAuthMessages();
 
   // Las acciones de reseñas necesitan un negocio autorizado. Esperamos a
   // que el contexto termine de cargar para no dispararlas con datos nulos
@@ -46,6 +48,15 @@ const ReputacionPage = () => {
   return (
     <div className="flex flex-col gap-6 stagger">
       <h2 className="text-xl font-semibold sm:text-2xl">Reputación</h2>
+
+      {oauthMsg && (
+        <p
+          className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-400"
+          role="status"
+        >
+          {oauthMsg}
+        </p>
+      )}
 
       <ReviewQrCard
         key={id}

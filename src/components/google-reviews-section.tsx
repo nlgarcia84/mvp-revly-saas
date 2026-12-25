@@ -15,6 +15,7 @@ type GoogleData = {
   rating: number;
   userRatingsTotal: number;
   source?: string;
+  nextPageToken?: string;
   reviews: {
     authorName: string;
     rating: number;
@@ -104,6 +105,7 @@ const ReviewToast = ({ review, onClose }: { review: BadReview; onClose: () => vo
 const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId: string; googleLink?: string; features?: string[] }) => {
   const [data, setData] = useState<GoogleData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
   const [alerts, setAlerts] = useState<BadReview[]>([]);
   const [starFilter, setStarFilter] = useState<number | null>(null);
@@ -124,12 +126,16 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
     setCategoryIndex(map);
   }, []);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (pageToken?: string) => {
+    if (pageToken) setLoadingMore(true);
+    else setLoading(true);
     setError('');
     try {
-      const result = await getBusinessGoogleReviews(businessId);
-      setData(result);
+      const result = await getBusinessGoogleReviews(businessId, pageToken);
+      setData((current) => {
+        if (!pageToken || !current || !result || current.source !== result.source) return result;
+        return { ...result, reviews: [...current.reviews, ...result.reviews] };
+      });
 
       if (result?.reviews) {
         const seen = new Set<string>(
@@ -153,7 +159,8 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Error al cargar');
     }
-    setLoading(false);
+    if (pageToken) setLoadingMore(false);
+    else setLoading(false);
   }, [businessId]);
 
   useEffect(() => {
@@ -225,7 +232,7 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
     filtered.sort((a, b) => Number(b.hasReply === false) - Number(a.hasReply === false));
   }
 
-  if (loading) {
+  if (loading && !data) {
     return (
       <div className={`${nCard} p-5 sm:p-6`}>
         <p className="text-sm text-neutral-400">Cargando reseñas de Google...</p>
@@ -239,7 +246,7 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
         <div className="flex items-center justify-between">
           <p className="text-sm text-neutral-400">{error}</p>
           <button
-            onClick={load}
+            onClick={() => { void load(); }}
             className="text-xs px-3 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-neutral-950 dark:hover:border-neutral-100 transition-colors"
           >
             Reintentar
@@ -282,7 +289,7 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
                 Ver planes con IA
               </a>
             )}
-            <button type="button" onClick={load} className="min-h-10 rounded-lg border border-white/15 px-3 text-sm text-neutral-300 hover:bg-white/5 hover:text-white">
+            <button type="button" onClick={() => { void load(); }} className="min-h-10 rounded-lg border border-white/15 px-3 text-sm text-neutral-300 hover:bg-white/5 hover:text-white">
               Actualizar
             </button>
             {canDraft && firstPending && (
@@ -409,7 +416,7 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-lg font-bold">{data.rating}</span>
+                <span className="text-lg font-bold">{data.rating.toFixed(1)}</span>
                 <span className="text-lg" style={{ color: '#f59e0b' }}>
                   {'★'.repeat(Math.round(data.rating))}
                 </span>
@@ -420,14 +427,14 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
             </div>
             <span className="text-xs text-neutral-400">
               {selectedCategory
-                ? `${Math.min(filtered.length, 10)} mostradas · Categoría: ${selectedCategory}`
-                : `${Math.min(filtered.length, 10)} mostradas${hasReplyStatus ? '' : ' · últimas disponibles'}`}
+                ? `${filtered.length} mostradas · Categoría: ${selectedCategory}`
+                : `${filtered.length} cargadas${data.nextPageToken ? ' · hay más' : ''}`}
             </span>
           </div>
 
           {filtered.length > 0 ? (
             <div className="flex flex-col gap-3">
-              {filtered.slice(0, 10).map((review) => (
+              {filtered.map((review) => (
                 <div
                   key={review.reviewName ?? deriveExternalReviewId(review, (data.source as ReviewSource) ?? 'google-places')}
                   className="border-t border-neutral-200 dark:border-neutral-800 pt-3"
@@ -472,14 +479,16 @@ const GoogleReviewsSection = ({ businessId, googleLink, features }: { businessId
                   )}
                 </div>
               ))}
-              <a
-                href={googleLink || `https://www.google.com/maps/place/?q=place_id:${data.placeId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100 underline transition-colors text-center pt-2"
-              >
-                Ver todas las reseñas en Google →
-              </a>
+              {data.nextPageToken && (
+                <button
+                  type="button"
+                  onClick={() => load(data.nextPageToken)}
+                  disabled={loadingMore}
+                  className="mx-auto min-h-10 rounded-lg border border-white/15 px-4 text-sm text-neutral-300 hover:bg-white/5 hover:text-white disabled:cursor-wait disabled:opacity-60"
+                >
+                  {loadingMore ? 'Cargando…' : 'Cargar 50 reseñas más'}
+                </button>
+              )}
             </div>
           ) : (
             <p className="text-sm text-neutral-400 text-center py-6">No hay reseñas con estos filtros</p>

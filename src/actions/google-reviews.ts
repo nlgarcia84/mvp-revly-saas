@@ -15,6 +15,8 @@ import {
   replyToBusinessReview,
 } from '@/lib/google-business-profile';
 
+const roundRating = (rating: number) => Math.round(rating * 10) / 10;
+
 // Devuelve el id del usuario autenticado o lanza si no hay sesión.
 async function requireUserId(): Promise<string> {
   const supabase = await createClient();
@@ -66,9 +68,12 @@ async function getValidAccessToken(businessId: string): Promise<string | null> {
   return refreshedToken.accessToken;
 }
 
-// Obtiene las reseñas de un negocio. Intenta primero Business Profile API
-// (todas las reseñas); si no está conectado o falla, usa Places API (5).
-export const getBusinessGoogleReviews = async (businessId: string) => {
+// Obtiene una página de reseñas. Business Profile API permite continuar con
+// nextPageToken; si no está conectado o falla, usa Places API (5).
+export const getBusinessGoogleReviews = async (
+  businessId: string,
+  pageToken?: string,
+) => {
   const userId = await requireUserId();
 
   const business = await prisma.business.findFirst({
@@ -89,6 +94,7 @@ export const getBusinessGoogleReviews = async (businessId: string) => {
         accessToken,
         business.googleBusinessAccountId,
         business.googleBusinessLocationId,
+        pageToken,
       );
       // Si GBP responde correctamente pero la ubicación devuelve cero reseñas,
       // seguimos con Places. Esto evita una pantalla vacía cuando el Place ID
@@ -100,9 +106,12 @@ export const getBusinessGoogleReviews = async (businessId: string) => {
         return {
           placeId,
           name: businessProfile.name,
-          rating: businessProfile.rating,
+          rating: roundRating(businessProfile.rating),
           userRatingsTotal: businessProfile.userRatingsTotal,
           reviews: businessProfile.reviews,
+          ...(businessProfile.nextPageToken
+            ? { nextPageToken: businessProfile.nextPageToken }
+            : {}),
           source: 'google-business-profile',
         };
       }

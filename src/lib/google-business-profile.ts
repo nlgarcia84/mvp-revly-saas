@@ -21,6 +21,7 @@ export type BusinessProfileData = {
   rating: number;
   userRatingsTotal: number;
   reviews: BusinessProfileReview[];
+  nextPageToken?: string;
 };
 
 // Formulario oficial para pedir acceso a la GBP API.
@@ -138,16 +139,18 @@ export type BusinessReviewsResult = {
   reviews: BusinessProfileReview[];
   averageRating: number;
   totalReviewCount: number;
+  nextPageToken?: string;
 };
 
-// Obtiene TODAS las reseñas de una ubicación, paginando con nextPageToken.
+// Obtiene una página de reseñas. La siguiente página se solicita con el token
+// devuelto por Google, evitando cargar todo el historial en una sola petición.
 export async function getBusinessReviews(
   accessToken: string,
   accountId: string,
   locationId: string,
+  pageToken?: string,
 ): Promise<BusinessReviewsResult> {
   const reviews: BusinessProfileReview[] = [];
-  let pageToken: string | undefined;
   let averageRating = 0;
   let totalReviewCount = 0;
   const normalizedAccountId = accountId.replace(/^accounts\//, "");
@@ -156,15 +159,15 @@ export async function getBusinessReviews(
   const locationResource =
     `accounts/${normalizedAccountId}/locations/${normalizedLocationId}`;
 
-  do {
-    // orderBy es el único parámetro de orden válido (rating | rating desc |
-    // updateTime desc); "sortOrder=NEWEST" no existe y Google lo rechaza/ignora.
-    let url = `https://mybusiness.googleapis.com/v4/${locationResource}/reviews?pageSize=50&orderBy=updateTime%20desc`;
-    if (pageToken) url += `&pageToken=${pageToken}`;
+  // orderBy es el único parámetro de orden válido (rating | rating desc |
+  // updateTime desc); "sortOrder=NEWEST" no existe y Google lo rechaza/ignora.
+  const params = new URLSearchParams({ pageSize: "50", orderBy: "updateTime desc" });
+  if (pageToken) params.set("pageToken", pageToken);
+  const url = `https://mybusiness.googleapis.com/v4/${locationResource}/reviews?${params}`;
 
-    const response = await fetch(url, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
 
     if (!response.ok) {
       const body = await response.text();
@@ -174,35 +177,37 @@ export async function getBusinessReviews(
       throw new Error(friendlyBusinessProfileError(response.status, body));
     }
 
-    const payload = await response.json();
+  const payload = await response.json();
 
-    if (typeof payload.averageRating === "number") {
-      averageRating = payload.averageRating;
+  if (typeof payload.averageRating === "number") {
+    averageRating = payload.averageRating;
+  }
+  if (typeof payload.totalReviewCount === "number") {
+    totalReviewCount = payload.totalReviewCount;
+  }
+
+  if (payload.reviews) {
+    for (const review of payload.reviews) {
+      reviews.push({
+        authorName: review.reviewer?.displayName ?? "Anónimo",
+        rating: starRatingToNumber(review.starRating),
+        text: review.comment ?? "",
+        time: Math.floor(new Date(review.createTime).getTime() / 1000),
+        profilePhotoUrl: review.reviewer?.profilePhotoUrl ?? "",
+        relativeTimeDescription: formatRelativeTime(review.createTime),
+        hasReply: !!review.reviewReply,
+        reviewId: review.reviewId ?? undefined,
+        reviewName: review.name ?? undefined,
+      });
     }
-    if (typeof payload.totalReviewCount === "number") {
-      totalReviewCount = payload.totalReviewCount;
-    }
+  }
 
-    if (payload.reviews) {
-      for (const review of payload.reviews) {
-        reviews.push({
-          authorName: review.reviewer?.displayName ?? "Anónimo",
-          rating: starRatingToNumber(review.starRating),
-          text: review.comment ?? "",
-          time: Math.floor(new Date(review.createTime).getTime() / 1000),
-          profilePhotoUrl: review.reviewer?.profilePhotoUrl ?? "",
-          relativeTimeDescription: formatRelativeTime(review.createTime),
-          hasReply: !!review.reviewReply,
-          reviewId: review.reviewId ?? undefined,
-          reviewName: review.name ?? undefined,
-        });
-      }
-    }
-
-    pageToken = payload.nextPageToken;
-  } while (pageToken);
-
-  return { reviews, averageRating, totalReviewCount };
+  return {
+    reviews,
+    averageRating,
+    totalReviewCount,
+    nextPageToken: payload.nextPageToken,
+  };
 }
 
 // Convierte "2024-03-15T10:30:00Z" en "hace 3 meses".
@@ -232,6 +237,7 @@ export async function getBusinessProfileData(
   accessToken: string,
   accountId: string,
   locationId: string,
+  pageToken?: string,
 ): Promise<BusinessProfileData | null> {
   // Un local se consulta por su ID en /locations/{locationId} (Business Information v1).
   const numericLocationId =
@@ -253,10 +259,11 @@ export async function getBusinessProfileData(
 
   const locationData = await locationResponse.json();
 
-  const { reviews, averageRating, totalReviewCount } = await getBusinessReviews(
+  const { reviews, averageRating, totalReviewCount, nextPageToken } = await getBusinessReviews(
     accessToken,
     accountId,
     locationId,
+    pageToken,
   );
   const sortedReviews = [...reviews].sort((a, b) => b.time - a.time);
 
@@ -265,6 +272,7 @@ export async function getBusinessProfileData(
     rating: averageRating,
     userRatingsTotal: totalReviewCount > 0 ? totalReviewCount : reviews.length,
     reviews: sortedReviews,
+    nextPageToken,
   };
 }
 
