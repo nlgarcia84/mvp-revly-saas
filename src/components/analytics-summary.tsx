@@ -35,14 +35,14 @@ const AnalyticsSummary = ({ global }: { global: GlobalAnalytics }) => {
           : 'hay equilibrio entre lo bueno y lo mejorable';
 
   return (
-    <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-5 flex flex-col gap-4">
-      <p className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">
+    <div className="dashboard-card flex flex-col gap-5 rounded-2xl p-4 sm:gap-6 sm:p-6">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
         Resumen
       </p>
 
       {/* Reparto de sentimiento */}
       <div>
-        <div className="flex items-baseline justify-between mb-2">
+        <div className="mb-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
             De {total} {total === 1 ? 'reseña' : 'reseñas'}
           </p>
@@ -58,16 +58,16 @@ const AnalyticsSummary = ({ global }: { global: GlobalAnalytics }) => {
         {total === 0 && (
           <p className="sr-only">Sin reseñas analizadas todavía</p>
         )}
-        <div className="flex items-center gap-4 mt-2">
-          <span className="text-xs text-neutral-500">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="text-xs tabular-nums text-neutral-400">
             <NeonDot color="#10b981" className="mr-1.5" />
             {positivePct}% positivas
           </span>
-          <span className="text-xs text-neutral-500">
+          <span className="text-xs tabular-nums text-neutral-400">
             <NeonDot color="#a8a29e" className="mr-1.5" />
             {neutralPct}% neutras
           </span>
-          <span className="text-xs text-neutral-500">
+          <span className="text-xs tabular-nums text-neutral-400">
             <NeonDot color="#ef4444" className="mr-1.5" />
             {negativePct}% negativas
           </span>
@@ -75,8 +75,8 @@ const AnalyticsSummary = ({ global }: { global: GlobalAnalytics }) => {
       </div>
 
       {/* Lo más destacado de cada lado */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.04] p-4">
           <p className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1.5">
             Lo que más se repite a tu favor
           </p>
@@ -98,7 +98,7 @@ const AnalyticsSummary = ({ global }: { global: GlobalAnalytics }) => {
           )}
         </div>
 
-        <div>
+        <div className="rounded-xl border border-red-400/15 bg-red-400/[0.04] p-4">
           <p className="text-[10px] font-semibold text-red-500 uppercase tracking-wider mb-1.5">
             Lo que más se repite en tu contra
           </p>

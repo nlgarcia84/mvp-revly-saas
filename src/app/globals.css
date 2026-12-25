@@ -104,6 +104,17 @@ html.dark body {
   outline-offset: 3px;
 }
 
+/* Interacción consistente en todo el dashboard. Algunos controles antiguos
+   no llevan la utilidad Tailwind `cursor-pointer`; esta regla evita que el
+   usuario tenga que adivinar qué elementos son accionables. */
+.dashboard-shell :where(button:not(:disabled), a[href], summary) {
+  cursor: pointer;
+}
+
+.dashboard-shell :where(button:disabled) {
+  cursor: not-allowed;
+}
+
 .dashboard-card {
   background: var(--neumo-card);
   color: var(--neumo-card-text);
