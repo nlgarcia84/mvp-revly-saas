@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, BriefcaseBusiness, Check, Coffee, Copy, HeartHandshake, LoaderCircle, PenLine, RotateCcw, Send, Sparkles, Star, X, Zap } from 'lucide-react';
+import { ArrowUpRight, BriefcaseBusiness, Check, Coffee, Copy, HeartHandshake, LoaderCircle, Mic, MicOff, PenLine, RotateCcw, Send, Sparkles, Star, X, Zap } from 'lucide-react';
 import { generateReviewResponse, type ReviewResponsePreferences } from '@/actions/generate-response';
 import { replyToGoogleReview } from '@/actions/google-reviews';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -19,6 +19,33 @@ const button = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-l
 const primary = `neumo-control ${button} bg-violet-700 text-white hover:bg-violet-800 dark:bg-violet-600 dark:hover:bg-violet-500`;
 const secondary = `neumo-control ${button} border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800`;
 const hint = 'text-xs text-stone-600 dark:text-neutral-400';
+
+type SpeechRecognitionEventLike = Event & {
+  resultIndex: number;
+  results: {
+    [index: number]: { [index: number]: { transcript: string } };
+    length: number;
+  };
+};
+
+type SpeechRecognitionInstance = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: Event) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
+
+type WindowWithSpeechRecognition = Window & {
+  SpeechRecognition?: SpeechRecognitionConstructor;
+  webkitSpeechRecognition?: SpeechRecognitionConstructor;
+};
 
 const toneOptions = [
   { value: 'cercano', label: 'Cercano', description: 'Humano y cálido', icon: Coffee },
@@ -55,13 +82,19 @@ export default function ReviewResponseAssistant({
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState('');
   const [published, setPublished] = useState(false);
+  const [listening, setListening] = useState(false);
   const preview = useRef<HTMLDivElement>(null);
   const draftPanel = useRef<HTMLElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
+  const speechRecognition = useRef<SpeechRecognitionInstance | null>(null);
   const focusEditor = useRef(false);
   const writing = visibleCount !== null;
   const busy = generating || publishing || writing;
   const draftReady = draft !== null;
+
+  useEffect(() => () => {
+    speechRecognition.current?.abort();
+  }, []);
 
   useEffect(() => {
     if (!writing || !draft) return;
@@ -110,6 +143,53 @@ export default function ReviewResponseAssistant({
       setError(error instanceof Error ? error.message : 'No se pudo generar el borrador.');
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const handleVoicePrompt = () => {
+    if (listening) {
+      speechRecognition.current?.stop();
+      return;
+    }
+
+    const speechWindow = window as WindowWithSpeechRecognition;
+    const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+    if (!Recognition) {
+      setError('El dictado por voz no está disponible en este navegador. Puedes escribir la instrucción manualmente.');
+      return;
+    }
+
+    const recognition = new Recognition();
+    recognition.lang = navigator.language || 'es-ES';
+    recognition.interimResults = false;
+    recognition.continuous = false;
+    recognition.onresult = (event) => {
+      const transcript = Array.from({ length: event.results.length - event.resultIndex }, (_, index) =>
+        event.results[event.resultIndex + index][0].transcript,
+      ).join(' ').trim();
+      if (transcript) {
+        setContext((current) => current ? `${current.trim()} ${transcript}` : transcript);
+        setError('');
+      }
+    };
+    recognition.onerror = () => {
+      setError('No se pudo captar la voz. Comprueba el permiso del micrófono e inténtalo de nuevo.');
+      setListening(false);
+      speechRecognition.current = null;
+    };
+    recognition.onend = () => {
+      setListening(false);
+      speechRecognition.current = null;
+    };
+    speechRecognition.current = recognition;
+    setError('');
+    setListening(true);
+    try {
+      recognition.start();
+    } catch {
+      setListening(false);
+      speechRecognition.current = null;
+      setError('No se pudo iniciar el dictado por voz. Inténtalo de nuevo.');
     }
   };
 
@@ -218,9 +298,21 @@ export default function ReviewResponseAssistant({
                     </p>
                   </fieldset>
                   <label className="block text-sm font-medium">
-                    Contexto <span className={hint}>(opcional)</span>
-                    <textarea className={field} rows={2} maxLength={500} value={context} onChange={(event) => setContext(event.target.value)} placeholder="Ej. Ampliamos el horario esta semana." />
-                    <span className={hint}>Incluye solo hechos que puedas mencionar en público.</span>
+                    Instrucción para Revly / contexto <span className={hint}>(opcional)</span>
+                    <span className="relative block">
+                      <textarea aria-label="Contexto e instrucción para Revly" className={`${field} min-h-24 pr-12`} rows={2} maxLength={500} value={context} onChange={(event) => setContext(event.target.value)} placeholder="Ej. Da las gracias y menciona que ampliamos el horario." />
+                      <button
+                        type="button"
+                        onClick={handleVoicePrompt}
+                        disabled={busy}
+                        aria-label={listening ? 'Detener dictado por voz' : 'Dictar instrucción por voz'}
+                        aria-pressed={listening}
+                        className={`${button} absolute bottom-2 right-2 size-9 px-0 ${listening ? 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300' : 'text-stone-600 hover:bg-violet-50 dark:text-neutral-300 dark:hover:bg-violet-500/10'}`}
+                      >
+                        {listening ? <MicOff size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}
+                      </button>
+                    </span>
+                    <span className={hint}>{listening ? 'Escuchando… pulsa de nuevo para detener.' : 'Escribe o dicta una instrucción. El audio se procesa en tu navegador.'}</span>
                   </label>
                   <label className="block text-sm font-medium">
                     Palabras o frases a evitar <span className={hint}>(opcional)</span>
