@@ -90,7 +90,11 @@ export const getBusinessGoogleReviews = async (businessId: string) => {
         business.googleBusinessAccountId,
         business.googleBusinessLocationId,
       );
-      if (businessProfile) {
+      // Si GBP responde correctamente pero la ubicación devuelve cero reseñas,
+      // seguimos con Places. Esto evita una pantalla vacía cuando el Place ID
+      // público sí tiene reseñas pero la ubicación GBP conectada aún no está
+      // sincronizada o no coincide con ese perfil.
+      if (businessProfile && businessProfile.reviews.length > 0) {
         const resolvedUrl = await resolveShortUrl(business.googleLink);
         const placeId = extractPlaceId(resolvedUrl) ?? '';
         return {
