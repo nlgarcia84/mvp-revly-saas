@@ -68,6 +68,15 @@
 > - **Migración:** `20260915000000_add_facebook_pending` (selección de Página si administra varias).
 > - **Estado:** Facebook e Instagram conectan, leen comentarios, responden con IA y publican en producción.
 
+> **Actualizado 2026-12-25 — estado de ingeniería y publicación.**
+> - El PR anterior de promoción (`#2`) ya está mergeado en `main`.
+> - La rama local `fix/production-promotion` se sincronizó con `origin/main` y contiene el commit `fb95871` (`fix: make Prisma initialization build-safe`).
+> - `src/lib/db.ts` inicializa Prisma de forma perezosa: ya no exige `DATABASE_URL` al importar módulos durante `next build`, conserva el rewrite del pooler Supabase y mantiene el contrato `import prisma from '@/lib/db'`.
+> - Se añadió el harness de ingeniería (`npm run harness`), perfiles de trabajo y documentación en `docs/HARNESS.md`.
+> - Validaciones completadas: `npm run typecheck`, `npm run test:ci` (**13 suites, 249 tests**), `npm run test:pipeline` (**12/12**) y `npm run vercel-build` (compilación y generación de **32 páginas** correctas).
+> - No se ha hecho push ni se ha abierto un PR nuevo. La rama remota `fix/production-promotion` corresponde al PR ya mergeado y no debe recibir un force-push.
+> - Pendiente: crear una rama nueva desde `fb95871`, subirla y abrir un PR contra `main` para revisar la Preview con servicios de prueba. `scripts/backup-revly-age.sh` permanece fuera del commit y sin ejecutar por ser un script sensible de backup de producción.
+
 ## Objetivo
 
 Que la app traiga **todas** las reseñas de Google de un negocio, no solo 5.
