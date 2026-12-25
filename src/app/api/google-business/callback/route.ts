@@ -83,8 +83,8 @@ export async function GET(request: Request) {
       );
     }
 
-    const accountId = accounts[0].name; // "accounts/123456789"
-    const accountName = accounts[0].accountName ?? "";
+    const firstAccountId = accounts[0].name; // "accounts/123456789"
+    const firstAccountName = accounts[0].accountName ?? "";
 
     // Ubicaciones: usamos el comodín "-" para listar locales de todas las
     // cuentas a las que el usuario tiene acceso, no solo de la primera.
@@ -115,20 +115,36 @@ export async function GET(request: Request) {
       if (matchingLocation) locationId = matchingLocation.name;
     }
 
-    // Guardamos tokens e IDs.
+    // La ubicación incluye la cuenta propietaria en su nombre completo
+    // (accounts/{account}/locations/{location}). No debemos combinarla con
+    // accounts[0], porque las ubicaciones se han listado entre todas las
+    // cuentas y esa pareja puede hacer que GBP devuelva cero reseñas.
+    const locationAccountMatch = locationId.match(
+      /^accounts\/([^/]+)\/locations\//,
+    );
+    const selectedAccountId = locationAccountMatch
+      ? `accounts/${locationAccountMatch[1]}`
+      : firstAccountId;
+    const selectedAccount = accounts.find(
+      (account: any) => account.name === selectedAccountId,
+    );
+    const selectedAccountName =
+      selectedAccount?.accountName ?? firstAccountName;
+
+    // Guardamos tokens e IDs de la misma cuenta que posee la ubicación.
     await prisma.business.update({
       where: { id: businessId },
       data: {
         googleBusinessAccessToken: accessToken,
         googleBusinessRefreshToken: refreshToken,
         googleBusinessTokenExpiry: expiresAt,
-        googleBusinessAccountId: accountId,
+        googleBusinessAccountId: selectedAccountId,
         googleBusinessLocationId: locationId,
       },
     });
 
     return NextResponse.redirect(
-      `${settingsUrl}?bp_success=Conectado correctamente a Google Business Profile (${accountName})`,
+      `${settingsUrl}?bp_success=Conectado correctamente a Google Business Profile (${selectedAccountName})`,
     );
   } catch (error) {
     console.error("[GoogleBusiness/Callback] Error:", error);
