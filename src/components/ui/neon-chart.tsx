@@ -200,15 +200,14 @@ export function NeonBar({
 
   return (
     <div
-      className={`relative w-full rounded-full bg-neutral-100 dark:bg-neutral-800 ${className}`}
+      className={`relative w-full overflow-hidden rounded-full border border-white/10 bg-white/[0.06] ${className}`}
       style={{ height }}
     >
       <div
         className="absolute inset-y-0 left-0 rounded-full"
         style={{
           width: `${pct}%`,
-          background: `linear-gradient(90deg, ${withAlpha(color, 0.3)}, ${color} 55%, ${lighten(color, 0.5)})`,
-          boxShadow: `0 0 6px ${withAlpha(color, 0.55)}, 0 0 14px ${withAlpha(color, 0.28)}`,
+          background: `linear-gradient(90deg, ${withAlpha(color, 0.78)}, ${color})`,
           transition: 'width 600ms cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       />
@@ -248,7 +247,7 @@ export function NeonStackedBar({
 
   return (
     <div
-      className={`relative w-full rounded-full bg-neutral-100 dark:bg-neutral-800 ${className}`}
+      className={`relative w-full overflow-hidden rounded-full border border-white/10 bg-white/[0.06] ${className}`}
       style={{ height }}
     >
       {total > 0 &&
@@ -264,8 +263,7 @@ export function NeonStackedBar({
               style={{
                 left: `${left}%`,
                 width: `${width}%`,
-                background: `linear-gradient(90deg, ${withAlpha(segment.color, 0.35)}, ${segment.color} 60%, ${lighten(segment.color, 0.4)})`,
-                boxShadow: `0 0 6px ${withAlpha(segment.color, 0.5)}, 0 0 14px ${withAlpha(segment.color, 0.25)}`,
+                background: `linear-gradient(90deg, ${withAlpha(segment.color, 0.78)}, ${segment.color})`,
                 transition: 'left 600ms cubic-bezier(0.16, 1, 0.3, 1), width 600ms cubic-bezier(0.16, 1, 0.3, 1)',
               }}
             />

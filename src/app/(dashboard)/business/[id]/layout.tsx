@@ -68,7 +68,7 @@ const BusinessLayout = ({
 
   return (
     <BusinessProvider id={id}>
-      <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-5">
+      <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-4 sm:gap-5">
         <BusinessHeader />
         <BusinessSubnav businessId={id} />
         {children}

@@ -21,7 +21,7 @@ const ReputacionPage = () => {
   // durante el primer render (especialmente en producción).
   if (loading) {
     return (
-      <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 p-5">
+      <div className="dashboard-card rounded-2xl p-4 sm:p-5">
         <p className="text-sm text-neutral-400">Cargando negocio...</p>
       </div>
     );
@@ -29,7 +29,7 @@ const ReputacionPage = () => {
 
   if (error || !business) {
     return (
-      <div className="rounded-xl border border-red-200 dark:border-red-900/50 p-5">
+      <div className="dashboard-card rounded-2xl border-red-400/30 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-4">
           <p className="text-sm text-red-600 dark:text-red-400">
             {error ?? 'No se pudo cargar el negocio.'}
