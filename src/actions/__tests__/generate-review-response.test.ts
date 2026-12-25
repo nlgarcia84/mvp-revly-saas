@@ -30,10 +30,24 @@ it('passes the chosen tone and public context as parameters', async () => {
 
   const payload = JSON.parse(String(request.mock.calls[0][1]?.body));
   expect(JSON.parse(payload.messages[1].content)).toMatchObject({
-    tone: 'Formal y respetuoso',
+    tone: expect.stringContaining('Formal y respetuoso'),
+    detectedLanguage: 'español',
     context: 'Cambiamos el horario ayer.',
     wordsAndPhrasesToAvoid: ['inconveniente', 'estimado cliente'],
   });
+});
+
+it('fixes the response language to the language detected in the review', async () => {
+  const request = mockDraft('Thank you for your feedback.');
+
+  await expect(generateReviewResponse('The food was excellent and the service was great.', 'Café', 5, {
+    tone: 'profesional',
+  })).resolves.toBe('Thank you for your feedback.');
+
+  const payload = JSON.parse(String(request.mock.calls[0][1]?.body));
+  const messages = payload.messages as Array<{ content: string }>;
+  expect(messages[0].content).toContain('exclusivamente en inglés');
+  expect(JSON.parse(messages[1].content)).toMatchObject({ detectedLanguage: 'inglés' });
 });
 
 it('rejects a draft containing an excluded phrase', async () => {
