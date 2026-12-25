@@ -18,7 +18,7 @@ export const BUSINESS_TABS = [
   { href: '/clientes', label: 'Clientes' },
   { href: '/reputacion', label: 'Reputación' },
   { href: '/reservas', label: 'Reservas' },
-  { href: '/redes', label: 'Redes sociales' },
+  { href: '/redes', label: 'Google' },
   { href: '/local', label: 'Mi local' },
   { href: '/settings', label: 'Ajustes' },
 ] as const;

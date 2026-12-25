@@ -1,13 +1,11 @@
 'use client';
 
-// ─── Sección: Redes sociales ─────────────────────────
-// Conexiones (Google Business Profile, Instagram, Facebook) arriba,
-// porque es donde se usan; debajo, la bandeja de comentarios y el
-// reporte de plan de acción.
+// ─── Sección: Google Business Profile ─────────────────
+// Conexión de Google y herramientas de reputación. Las integraciones de
+// Meta siguen en el código, pero no se exponen en la experiencia principal.
 // ────────────────────────────────────────────────────
 
 import SocialConnectionsSection from '@/components/social-connections-section';
-import SocialInbox from '@/components/social-inbox';
 import { useBusiness } from '@/components/business-context';
 import { useOAuthMessages } from '@/lib/use-oauth-messages';
 
@@ -18,9 +16,9 @@ const RedesPage = () => {
   return (
     <div className="flex flex-col gap-6 stagger">
       <div>
-        <h1 className="text-xl sm:text-2xl font-semibold">Redes sociales</h1>
+        <h1 className="text-xl sm:text-2xl font-semibold">Google Business Profile</h1>
         <p className="text-xs sm:text-sm text-neutral-500 mt-1">
-          Conecta tus cuentas y responde los comentarios desde un solo sitio.
+          Conecta Google y gestiona tus reseñas desde un solo sitio.
         </p>
       </div>
 
@@ -44,13 +42,6 @@ const RedesPage = () => {
         className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-sm p-4 sm:p-6"
       >
         <SocialConnectionsSection businessId={id} onConnected={reload} />
-      </section>
-
-      <section
-        aria-label="Bandeja de comentarios"
-        className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-sm p-4 sm:p-6"
-      >
-        <SocialInbox businessId={id} features={features} />
       </section>
 
       {features.includes('pdf-reports') && (
