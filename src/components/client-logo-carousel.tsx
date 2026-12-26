@@ -6,21 +6,18 @@ const clientLogos = [
     alt: "Adara",
     width: 1000,
     height: 392,
-    needsLightSurface: false,
   },
   {
     src: "/client-logos/hfclogo.webp",
     alt: "Halal Fried Chicken",
     width: 884,
     height: 766,
-    needsLightSurface: true,
   },
   {
     src: "/client-logos/salsabillogo.webp",
     alt: "Salsabil",
     width: 1000,
     height: 230,
-    needsLightSurface: false,
   },
 ] as const;
 
@@ -33,11 +30,7 @@ function LogoGroup({ hidden = false }: { hidden?: boolean }) {
       {clientLogos.map((logo) => (
         <div
           key={`${hidden ? "duplicate-" : ""}${logo.alt}`}
-          className={`flex h-20 w-44 shrink-0 items-center justify-center rounded-xl border border-white/8 px-5 transition-colors hover:border-white/15 sm:w-52 ${
-            logo.needsLightSurface
-              ? "bg-white hover:bg-white"
-              : "bg-white/[0.025] hover:bg-white/[0.05]"
-          }`}
+          className="group flex h-16 w-44 shrink-0 items-center justify-center px-3 sm:w-52"
         >
           <Image
             src={logo.src}
@@ -45,7 +38,7 @@ function LogoGroup({ hidden = false }: { hidden?: boolean }) {
             width={logo.width}
             height={logo.height}
             sizes="208px"
-            className="h-14 w-full object-contain"
+            className="client-logo-image h-12 w-full object-contain opacity-60 transition-opacity duration-300 group-hover:opacity-100"
           />
         </div>
       ))}

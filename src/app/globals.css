@@ -260,6 +260,10 @@ html:not(.dark) select:not(.dark-surface *) {
   animation: client-logo-marquee 28s linear infinite;
 }
 
+.client-logo-image {
+  filter: grayscale(1) brightness(0) invert(1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .client-logo-marquee {
     animation: none;
